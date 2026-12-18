@@ -1,0 +1,105 @@
+{
+  "id": "root",
+  "type": "column",
+  "options": {
+    "hindsight": {
+      "kind": "choice",
+      "label": "Hindsight indicator",
+      "description": "Show active Hindsight memory bank when Hindsight is configured on this machine.",
+      "default": "auto",
+      "choices": [
+        { "value": "auto", "label": "Auto (when installed)" },
+        { "value": "show", "label": "Always show" },
+        { "value": "hide", "label": "Hide" }
+      ]
+    },
+    "agent_limits": {
+      "kind": "choice",
+      "label": "Agent quota limits",
+      "description": "Show 5-hour, weekly, monthly, or spend limits when reported by Claude Code, Codex, Antigravity, or OpenCode.",
+      "default": "show",
+      "choices": [
+        { "value": "show", "label": "Show (when available)" },
+        { "value": "hide", "label": "Hide" }
+      ]
+    }
+  },
+  "preview": "mods/dev-pulse/preview-board.svg",
+  "link_handlers": ["md-preview"],
+  "titlebar": "none",
+  "traffic_lights": [12, 13],
+  "background": "chrome",
+  "terminal_padding": [10, 16],
+  "resizable": false,
+  "children": [
+    {
+      "id": "pulse",
+      "type": "block",
+      "size": { "px": 40 },
+      "window_drag": true,
+      "content": {
+        "mod": "dev-pulse",
+        "props": { "header": true }
+      }
+    },
+    {
+      "id": "board-body",
+      "type": "row",
+      "background": "chrome",
+      "padding": [8, 8],
+      "gap": 8,
+      "divider": {
+        "width": 1,
+        "color": "chrome",
+        "hover": "accent",
+        "active": "accent"
+      },
+      "children": [
+        {
+          "id": "kanban",
+          "type": "block",
+          "size": { "weight": 1.35 },
+          "min": 460,
+          "background": "background",
+          "border": { "width": 1, "color": "border" },
+          "radius": 11,
+          "content": {
+            "mod": "agent-board"
+          }
+        },
+        {
+          "id": "inspector-card",
+          "type": "column",
+          "size": { "weight": 1 },
+          "min": 340,
+          "resizable": false,
+          "background": "background",
+          "border": { "width": 1, "color": "border" },
+          "corners": {
+            "radii": [11, 11, 11, 11],
+            "outside": "chrome"
+          },
+          "children": [
+            {
+              "id": "inspector-head",
+              "type": "block",
+              "size": { "px": 38 },
+              "content": {
+                "mod": "agent-board",
+                "props": { "part": "inspector-head" }
+              }
+            },
+            {
+              "id": "inspector",
+              "type": "block",
+              "background": "background",
+              "content": {
+                "agent": "focused"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

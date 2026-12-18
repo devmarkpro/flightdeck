@@ -1,0 +1,23 @@
+{
+  "place": "none",
+  "title": "Markdown Docs",
+  "overlay": {
+    "kind": "dialog",
+    "width": 860,
+    "height": 0.82
+  },
+  "palette": [
+    {
+      "title": "Preview Space Markdown Docs",
+      "command": "mod.open",
+      "args": { "name": "md-preview" },
+      "words": "markdown readme claude agents docs preview"
+    }
+  ],
+  "link_handlers": [
+    {
+      "kind": "file",
+      "pattern": "(?i)\\.(md|markdown)$"
+    }
+  ]
+}

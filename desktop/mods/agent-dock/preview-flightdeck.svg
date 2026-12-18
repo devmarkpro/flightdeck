@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <rect width="320" height="200" rx="10" fill="#0b1119"/>
+  <g fill="#91a4b6"><circle cx="11" cy="10" r="2"/><circle cx="18" cy="10" r="2"/><circle cx="25" cy="10" r="2"/></g>
+  <path d="M9 28l15-5-5 15-3-7Z M16 31l8-8" fill="none" stroke="#83e7cd" stroke-width="1.5"/>
+  <g fill="#edf1ed"><rect x="30" y="28" width="41" height="3" rx="1"/><rect x="13" y="82" width="50" height="3" rx="1"/><rect x="13" y="132" width="54" height="3" rx="1"/></g>
+  <g fill="#253d4d"><rect x="7" y="46" width="36" height="11" rx="3"/><rect x="88" y="6" width="58" height="12" rx="4"/></g>
+  <rect x="87" y="22" width="225" height="156" rx="6" fill="#111820" stroke="#273646"/>
+  <path stroke="#ffb17c" stroke-width="3" d="M8 69h27M8 77v20M13 91h43"/>
+  <path stroke="#97bcff" stroke-width="3" d="M8 118h31M13 141h35M136 61h55M102 75h23"/>
+  <path stroke="#83e7cd" stroke-width="3" d="M13 51h22M8 185h30M102 41h19M102 61h27M258 187h39"/>
+  <path stroke="#8ca1b4" stroke-width="3" d="M52 51h21M125 41h63M102 49h102M129 75h80M102 83h73M90 187h57"/>
+</svg>

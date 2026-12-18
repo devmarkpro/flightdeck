@@ -1,0 +1,54 @@
+{
+  "place": "none",
+  "title": "Dev Pulse",
+  "palette": [
+    {
+      "title": "Agent Session & Quota Telemetry",
+      "command": "dev-pulse.telemetry",
+      "words": "quota limits context cache tokens cost burn rate claude codex antigravity"
+    },
+    {
+      "title": "Toggle Agent Quota Limits",
+      "command": "dev-pulse.toggle-limits",
+      "words": "toggle hide show disable enable quota rate weekly 5h limits"
+    },
+    {
+      "title": "Workspace Git, PR & CI Health",
+      "command": "dev-pulse.git",
+      "words": "git branch diff pull request ci checks github"
+    },
+    {
+      "title": "Focus Next Agent Needing Attention",
+      "command": "dev-pulse.next-blocked",
+      "words": "blocked waiting approval attention next agent"
+    },
+    {
+      "title": "Memory Bank & Dashboard",
+      "command": "dev-pulse.hindsight",
+      "words": "memory hindsight bank dashboard control plane"
+    },
+    {
+      "title": "Work Hours Breakdown",
+      "command": "dev-pulse.workhours",
+      "words": "workhours activitywatch coding time goal"
+    },
+    {
+      "title": "Switch to Studio Layout",
+      "command": "layout.switch",
+      "args": { "name": "studio" },
+      "words": "studio main cards workspace layout"
+    },
+    {
+      "title": "Switch to Zen Focus Layout",
+      "command": "layout.switch",
+      "args": { "name": "zen" },
+      "words": "zen focus distraction free minimal layout"
+    },
+    {
+      "title": "Toggle Telemetry Bar",
+      "command": "layout.toggle",
+      "args": { "id": "pulse" },
+      "words": "workhours activitywatch hindsight status pulse bar"
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "root",
+  "type": "column",
+  "options": {
+    "hindsight": {
+      "kind": "choice",
+      "label": "Hindsight indicator",
+      "description": "Show active Hindsight memory bank when Hindsight is configured on this machine.",
+      "default": "auto",
+      "choices": [
+        { "value": "auto", "label": "Auto (when installed)" },
+        { "value": "show", "label": "Always show" },
+        { "value": "hide", "label": "Hide" }
+      ]
+    },
+    "agent_limits": {
+      "kind": "choice",
+      "label": "Agent quota limits",
+      "description": "Show 5-hour, weekly, monthly, or spend limits when reported by Claude Code, Codex, Antigravity, or OpenCode.",
+      "default": "show",
+      "choices": [
+        { "value": "show", "label": "Show (when available)" },
+        { "value": "hide", "label": "Hide" }
+      ]
+    }
+  },
+  "preview": "mods/dev-pulse/preview-zen.svg",
+  "link_handlers": ["md-preview"],
+  "titlebar": "none",
+  "traffic_lights": [12, 12],
+  "background": "chrome",
+  "terminal_padding": [14, 28],
+  "resizable": false,
+  "children": [
+    {
+      "id": "pulse",
+      "type": "block",
+      "size": { "px": 38 },
+      "window_drag": true,
+      "content": {
+        "mod": "dev-pulse",
+        "props": { "header": true }
+      }
+    },
+    {
+      "id": "zen-body",
+      "type": "row",
+      "background": "chrome",
+      "resizable": false,
+      "children": [
+        {
+          "id": "sidebar",
+          "type": "column",
+          "hidden": true,
+          "size": { "px": 248 },
+          "min": 44,
+          "max": 440,
+          "resizable": false,
+          "children": [
+            {
+              "id": "spaces",
+              "type": "block",
+              "size": { "weight": 1 },
+              "content": {
+                "mod": "sheet-side",
+                "props": { "part": "spaces" }
+              }
+            },
+            {
+              "id": "agents",
+              "type": "block",
+              "size": { "weight": 1 },
+              "content": {
+                "mod": "sheet-side",
+                "props": { "part": "agents" }
+              }
+            }
+          ]
+        },
+        {
+          "id": "zen-canvas",
+          "type": "column",
+          "background": "chrome",
+          "padding": [10, 14],
+          "resizable": false,
+          "children": [
+            {
+              "id": "main",
+              "type": "block",
+              "background": "chrome",
+              "content": {
+                "tab": "active",
+                "pane": {
+                  "gap": 10,
+                  "background": "background",
+                  "border": { "width": 1, "color": "border" },
+                  "focus": { "width": 1, "color": "accent" },
+                  "focus_lone": false,
+                  "corners": {
+                    "radii": [12, 12, 12, 12],
+                    "outside": "chrome"
+                  },
+                  "veil": 0.25,
+                  "lone": true,
+                  "header": {
+                    "content": { "mod": "sheet-pane" },
+                    "program_background": true,
+                    "height": 30,
+                    "reveal": "hover"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

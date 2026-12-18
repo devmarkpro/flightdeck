@@ -1,0 +1,31 @@
+{
+  "place": "none",
+  "title": "Agent Sessions",
+  "focusable": true,
+  "overlay": { "width": 1040, "height": 760 },
+  "palette": [
+    {
+      "title": "Sessions: Backup settings",
+      "command": "agent-sessions.backup",
+      "words": "backup archive sync privacy folder"
+    },
+    {
+      "title": "All Agent Sessions: Open Beside",
+      "command": "pane.split",
+      "args": { "direction": "right", "mod": "agent-sessions" },
+      "words": "sessions history resume fork tokens claude codex antigravity agy opencode pi omp oh-my-pi wsl machines"
+    },
+    {
+      "title": "All Agent Sessions: Open in New Tab",
+      "command": "tab.new",
+      "args": { "name": "Sessions", "mod": "agent-sessions" },
+      "words": "sessions history resume fork tokens claude codex antigravity agy opencode pi omp oh-my-pi wsl machines"
+    },
+    {
+      "title": "All Agent Sessions: Quick Look",
+      "command": "mod.open",
+      "args": { "name": "agent-sessions" },
+      "words": "sessions history resume fork tokens popup overlay"
+    }
+  ]
+}

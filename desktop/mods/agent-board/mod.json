@@ -1,0 +1,14 @@
+{
+  "place": "none",
+  "title": "Agent Board",
+  "palette": [
+    {
+      "title": "Switch to Agent Kanban Board",
+      "command": "layout.switch",
+      "args": {
+        "name": "board"
+      },
+      "words": "kanban board cards agents mission control"
+    }
+  ]
+}

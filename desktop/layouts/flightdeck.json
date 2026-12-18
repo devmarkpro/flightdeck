@@ -1,0 +1,435 @@
+{
+  "id": "root",
+  "type": "row",
+  "title": "Flightdeck",
+  "options": {
+    "motion": {
+      "kind": "switch",
+      "label": "Motion in the inbox",
+      "description": "Animate work in progress. Turn off for steady status marks.",
+      "default": true
+    },
+    "hours": {
+      "kind": "switch",
+      "label": "Work hours",
+      "description": "Read local ActivityWatch totals in the bottom bar.",
+      "default": false
+    },
+    "pane_headers": {
+      "kind": "choice",
+      "label": "Pane headers",
+      "description": "Always show pane header bars or reveal them cleanly on pointer hover.",
+      "default": "always",
+      "choices": [
+        {
+          "value": "always",
+          "label": "Always"
+        },
+        {
+          "value": "hover",
+          "label": "On hover"
+        }
+      ],
+      "set": {
+        "hover": {
+          "main": {
+            "content": {
+              "pane": {
+                "header": {
+                  "reveal": "hover"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "hindsight": {
+      "kind": "choice",
+      "label": "Memory status",
+      "description": "Use the machine’s memory provider, or Hindsight if installed.",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "label": "When available"
+        },
+        {
+          "value": "show",
+          "label": "Always show"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
+    },
+    "agent_limits": {
+      "kind": "choice",
+      "label": "Agent quota limits",
+      "description": "Show 5-hour, weekly, monthly, or spend limits when reported by Claude Code, Codex, Antigravity, or OpenCode.",
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show (when available)"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
+    },
+    "sidebar_button": {
+      "kind": "choice",
+      "label": "Spaces button",
+      "description": "What clicking the spaces sidebar button does.",
+      "default": "rail",
+      "choices": [
+        {
+          "value": "rail",
+          "label": "Fold to rail"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
+    },
+    "space_marks": {
+      "kind": "choice",
+      "label": "Space marks",
+      "description": "How spaces are marked in the sidebar.",
+      "default": "letter",
+      "choices": [
+        {
+          "value": "letter",
+          "label": "Letter"
+        },
+        {
+          "value": "color",
+          "label": "Color"
+        }
+      ]
+    },
+    "helpers": {
+      "kind": "choice",
+      "label": "Helpers",
+      "description": "How an agent's helpers start on its card in the agent dock. Your own folds are kept.",
+      "default": "folded",
+      "choices": [
+        {
+          "value": "folded",
+          "label": "Folded"
+        },
+        {
+          "value": "show",
+          "label": "Show"
+        }
+      ]
+    },
+    "agent_cards": {
+      "kind": "choice",
+      "label": "Agent cards",
+      "description": "Detailed cards show the space and branch on their own line; compact cards fold them into the bottom line.",
+      "default": "compact",
+      "choices": [
+        {
+          "value": "detailed",
+          "label": "Detailed"
+        },
+        {
+          "value": "compact",
+          "label": "Compact"
+        }
+      ]
+    },
+    "checks": {
+      "kind": "switch",
+      "label": "GitHub checks",
+      "description": "Use gh to look up pull request and CI status for the active branch.",
+      "default": false
+    },
+    "scope": {
+      "kind": "choice",
+      "label": "Inbox scope",
+      "description": "Waiting agents always appear, even in other spaces.",
+      "default": "all",
+      "choices": [
+        {
+          "value": "all",
+          "label": "All spaces"
+        },
+        {
+          "value": "space",
+          "label": "This space"
+        }
+      ]
+    }
+  },
+  "preview": "mods/agent-dock/preview-flightdeck.svg",
+  "link_handlers": [
+    "md-preview"
+  ],
+  "titlebar": "none",
+  "traffic_lights": [
+    12,
+    16
+  ],
+  "background": "chrome",
+  "terminal_padding": [
+    10,
+    14
+  ],
+  "children": [
+    {
+      "id": "sidebar",
+      "type": "column",
+      "size": {
+        "px": 292
+      },
+      "min": 44,
+      "max": 420,
+      "resizable": false,
+      "children": [
+        {
+          "id": "sidebar-top",
+          "type": "block",
+          "size": {
+            "px": 46
+          },
+          "window_drag": true,
+          "content": {
+            "mod": "sheet-side",
+            "props": {
+              "part": "top"
+            }
+          }
+        },
+        {
+          "id": "flight-nav",
+          "type": "block",
+          "content": {
+            "mod": "agent-dock",
+            "props": {
+              "part": "nav"
+            }
+          },
+          "size": {
+            "px": 98
+          }
+        },
+        {
+          "id": "flight-views",
+          "type": "stack",
+          "active": "inbox",
+          "children": [
+            {
+              "id": "inbox",
+              "type": "block",
+              "content": {
+                "mod": "agent-dock",
+                "props": {
+                  "part": "list"
+                }
+              }
+            },
+            {
+              "id": "spaces",
+              "type": "block",
+              "content": {
+                "mod": "sheet-side",
+                "props": {
+                  "part": "spaces"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "flight-tools",
+          "type": "block",
+          "content": {
+            "mod": "agent-dock",
+            "props": {
+              "part": "tools"
+            }
+          },
+          "size": {
+            "px": 42
+          }
+        },
+        {
+          "id": "sidebar-footer",
+          "type": "block",
+          "size": {
+            "px": 32
+          },
+          "content": {
+            "mod": "sheet-side",
+            "props": {
+              "part": "foot"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "type": "column",
+      "resizable": false,
+      "children": [
+        {
+          "id": "tabs",
+          "type": "block",
+          "size": {
+            "px": 46
+          },
+          "window_drag": true,
+          "content": {
+            "mod": "sheet-tabs"
+          }
+        },
+        {
+          "id": "work-body",
+          "type": "row",
+          "resizable": false,
+          "children": [
+            {
+              "id": "sheet-left-margin",
+              "type": "row",
+              "size": {
+                "px": 8
+              },
+              "hidden": true,
+              "children": []
+            },
+            {
+              "id": "sheet",
+              "type": "row",
+              "background": "chrome",
+              "gap": 8,
+              "children": [
+                {
+                  "id": "main",
+                  "type": "block",
+                  "background": "chrome",
+                  "content": {
+                    "tab": "active",
+                    "pane": {
+                      "gap": 8,
+                      "background": "background",
+                      "border": {
+                        "width": 1,
+                        "color": "border"
+                      },
+                      "focus": {
+                        "width": 1,
+                        "color": "accent"
+                      },
+                      "focus_lone": false,
+                      "corners": {
+                        "radii": [
+                          11,
+                          11,
+                          11,
+                          11
+                        ],
+                        "outside": "chrome"
+                      },
+                      "veil": 0.16,
+                      "lone": true,
+                      "header": {
+                        "content": {
+                          "mod": "sheet-pane"
+                        },
+                        "program_background": true,
+                        "height": 30
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "panel",
+                  "type": "column",
+                  "hidden": true,
+                  "size": {
+                    "px": 368
+                  },
+                  "min": 280,
+                  "max": 900,
+                  "background": "background",
+                  "corners": {
+                    "radii": [
+                      11,
+                      11,
+                      11,
+                      11
+                    ],
+                    "outside": "chrome"
+                  },
+                  "children": [
+                    {
+                      "id": "panel-body",
+                      "type": "stack",
+                      "active": "files",
+                      "children": [
+                        {
+                          "id": "files",
+                          "type": "block",
+                          "content": {
+                            "mod": "files",
+                            "props": {
+                              "bare": true
+                            }
+                          }
+                        },
+                        {
+                          "id": "changes",
+                          "type": "block",
+                          "content": {
+                            "mod": "changes",
+                            "props": {
+                              "bare": true
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "work-bottom",
+          "type": "row",
+          "size": {
+            "px": 6
+          },
+          "children": []
+        },
+        {
+          "id": "pulse",
+          "type": "block",
+          "size": {
+            "px": 34
+          },
+          "content": {
+            "mod": "dev-pulse"
+          }
+        }
+      ]
+    }
+  ],
+  "divider": {
+    "width": 1,
+    "color": "border",
+    "hover": "accent"
+  },
+  "theme": {
+    "light": "paper",
+    "dark": "blue-hour"
+  }
+}

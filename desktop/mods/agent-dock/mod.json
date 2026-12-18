@@ -1,0 +1,78 @@
+{
+  "place": "none",
+  "title": "Agent Dock",
+  "palette": [
+    {
+      "title": "Switch to Flightdeck",
+      "command": "layout.switch",
+      "args": {
+        "name": "flightdeck"
+      },
+      "words": "inbox focus agents spaces"
+    },
+    {
+      "title": "Flightdeck: Quick start",
+      "command": "mod.open",
+      "args": {
+        "name": "agent-dock"
+      },
+      "words": "guide tour setup help settings backup memory"
+    },
+    {
+      "title": "Flightdeck: Personalize sidebar",
+      "command": "agent-dock.customize",
+      "words": "logo style color font rename brand"
+    },
+    {
+      "title": "Flightdeck: Next waiting or completed agent",
+      "command": "agent-dock.next",
+      "words": "needs attention helper approval"
+    },
+    {
+      "title": "Flightdeck: Show Inbox",
+      "command": "layout.select",
+      "args": {
+        "stack": "flight-views",
+        "child": "inbox"
+      },
+      "words": "sidebar"
+    },
+    {
+      "title": "Flightdeck: Show Spaces",
+      "command": "layout.select",
+      "args": {
+        "stack": "flight-views",
+        "child": "spaces"
+      },
+      "words": "sidebar"
+    },
+    {
+      "title": "Switch to Orbit Layout",
+      "command": "layout.switch",
+      "args": {
+        "name": "orbit"
+      },
+      "words": "orbit agents right dock spaces left layout"
+    },
+    {
+      "title": "Orbit: Fold or Expand the Agent Dock",
+      "command": "agent-dock.fold",
+      "words": "agents dock rail fold collapse expand right panel"
+    },
+    {
+      "title": "Orbit: Focus (Fold Both Sides)",
+      "command": "agent-dock.focus",
+      "words": "focus zen fold sidebar dock rails distraction"
+    },
+    {
+      "title": "Orbit: Agents in All Spaces or This Space",
+      "command": "agent-dock.scope",
+      "words": "agents scope filter this space all spaces here"
+    }
+  ],
+  "overlay": {
+    "kind": "dialog",
+    "width": 496,
+    "height": 452
+  }
+}
