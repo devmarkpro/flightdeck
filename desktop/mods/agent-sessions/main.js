@@ -833,7 +833,7 @@ export default class AgentSessions extends View {
     const problem = this.backupState?.error || b?.write?.error || b?.read?.error ||
       machinesUp.find(([, m]) => m.relay?.result?.relay?.error)?.[1].relay.result.relay.error;
     let state = b ? this.backupState?.mode === "summary" ? "text" : "counts" : "off";
-    if (b?.read?.bad || b?.read?.truncated) state = "partial";
+    if (b?.read?.bad || b?.read?.truncated || b?.read?.pending) state = "partial";
     if (b?.write?.skipped) state = b.write.skipped;
     if (loading && !this.backupState) state = "checking";
     if (problem) state = "error";
@@ -941,7 +941,7 @@ export default class AgentSessions extends View {
           (cx) => this.saveBackup(false, cx), { primary: true })))
         .when(this.confirmText, (el) => el.child(this.chip("cancel-text", "Cancel", false, t, () => choose("counts")))))
       .child(div().text_color(error ? t.blocked : t.dim).child(error || this.message || (read
-        ? `${read.sessions.length} records · ${read.machines.length} machines · ${read.bad} unreadable${read.truncated ? " · newest only" : ""}`
+        ? `${read.sessions.length} records · ${read.machines.length} machines · ${read.bad} unreadable${read.pending ? ` · ${read.pending} still loading` : ""}${read.truncated ? " · newest only" : ""}`
         : "Backups are for reference. Resume needs the original transcript.")));
   }
 
@@ -1546,6 +1546,7 @@ export default class AgentSessions extends View {
     const notes = [];
     if (this.backupState?.error) notes.push(this.backupState.error);
     if (this.backup?.read?.truncated) notes.push("Showing only the newest backup records that fit.");
+    if (this.backup?.read?.pending) notes.push(`${this.backup.read.pending} backup records still loading; each refresh reads more.`);
     for (const [key, m] of this.byMachine) {
       const label = machineLabel(m.data?.machine, key);
       if (m.status === "error") notes.push(`${label}: ${m.error}`);

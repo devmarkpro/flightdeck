@@ -36,6 +36,15 @@ const opt = (name, fallback) => {
   return i >= 0 && i + 1 < args.length ? args[i + 1] : fallback;
 };
 const LIMIT = Math.max(1, Number(opt("--limit", 2000)) || 2000);
+// A synced folder such as Google Drive can take seconds per hundred files on a
+// first read, and Herdr gives a refresh 60 s in total. Past this many ms after
+// start, uncached backup records are left for the next run, so every refresh
+// saves progress instead of timing out and starting over.
+const DEFAULT_READ_BUDGET_MS = 30_000;
+const READ_BUDGET_MS = (() => {
+  const n = Number(opt("--read-budget", DEFAULT_READ_BUDGET_MS));
+  return Number.isFinite(n) && n >= 0 ? n : DEFAULT_READ_BUDGET_MS;
+})();
 // Herdr hands a mod at most 8 MiB of a program's output and cuts the rest. Cut
 // JSON parses as nothing, so the pane would list no session at all.
 const DEFAULT_MAX_BYTES = 6 * 1024 * 1024;
@@ -943,55 +952,83 @@ function saveReadCache(cache, seen) {
   } catch {}
 }
 
-export function readArchive(dir) {
+// Reading a record a synced folder has not downloaded yet waits on the
+// network (about half a second on Google Drive), and parallel reads cut that
+// about fourfold, with no gain past eight.
+const ARCHIVE_READ_CONCURRENCY = 8;
+
+export async function readArchive(dir, { deadline = Infinity } = {}) {
   const cache = loadReadCache();
   const seen = new Set();
   const machines = [];
   const sessions = [];
   let bad = 0;
+  let pending = 0;
 
-  const readRecord = (file) => {
+  // Stat first: it is cheap even for files not downloaded yet, and it tells
+  // which records the cache already holds.
+  const items = [];
+  const stat = (file, mid, harness) => {
     let st;
     try {
       st = fs.statSync(file);
     } catch {
-      return null;
+      return;
     }
     if (!st.isFile() || st.size > 128 * 1024) {
       bad++;
-      return null;
+      return;
     }
     seen.add(file);
     const hit = cache.files[file];
-    if (hit && hit.size === st.size && hit.mtimeMs === st.mtimeMs) return hit.rec;
-    let rec = null;
-    try {
-      const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) rec = parsed;
-    } catch {}
-    if (rec) {
-      cache.files[file] = { size: st.size, mtimeMs: st.mtimeMs, rec };
-    } else {
-      delete cache.files[file];
-      bad += 1;
-    }
-    return rec;
+    const fresh = hit && hit.size === st.size && hit.mtimeMs === st.mtimeMs;
+    items.push({ file, mid, harness, st, rec: fresh ? hit.rec : undefined });
   };
-
   for (const mid of safeDirs(path.join(dir, "machines"))) {
     const mdir = path.join(dir, "machines", mid);
-    const mrec = readRecord(path.join(mdir, "machine.json"));
-    if (mrec?.id === mid) machines.push(mrec);
+    stat(path.join(mdir, "machine.json"), mid, null);
     for (const h of HARNESS_NAMES) {
       for (const name of safeFiles(path.join(mdir, h))) {
-        if (!name.endsWith(".json")) continue;
-        const rec = readRecord(path.join(mdir, h, name));
-        if (rec?.v === 1 && rec.machine_id === mid && rec.harness === h && typeof rec.id === "string" && rec.id) {
-          sessions.push({ ...backupRecord(rec, "summary"), v: 1, machine_id: mid,
-            backup_first_at: rec.backup_first_at, backup_at: rec.backup_at, gone_at: rec.gone_at });
-        } else if (rec) bad++;
+        if (name.endsWith(".json")) stat(path.join(mdir, h, name), mid, h);
       }
     }
+  }
+
+  // Newest first, so a partial read still shows recent history.
+  const queue = items.filter((it) => it.rec === undefined).sort((a, b) => b.st.mtimeMs - a.st.mtimeMs);
+  let next = 0;
+  const worker = async () => {
+    while (next < queue.length && Date.now() <= deadline) {
+      const it = queue[next++];
+      let rec = null;
+      try {
+        const parsed = JSON.parse(await fs.promises.readFile(it.file, "utf8"));
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) rec = parsed;
+      } catch {}
+      it.rec = rec;
+      if (rec) cache.files[it.file] = { size: it.st.size, mtimeMs: it.st.mtimeMs, rec };
+      else delete cache.files[it.file];
+    }
+  };
+  await Promise.all(Array.from({ length: ARCHIVE_READ_CONCURRENCY }, worker));
+
+  for (const it of items) {
+    // Past the deadline: left for the next run, with any stale entry kept.
+    if (it.rec === undefined) {
+      pending += 1;
+      continue;
+    }
+    const rec = it.rec;
+    if (!rec) {
+      bad += 1;
+      continue;
+    }
+    if (it.harness === null) {
+      if (rec.id === it.mid) machines.push(rec);
+    } else if (rec.v === 1 && rec.machine_id === it.mid && rec.harness === it.harness && typeof rec.id === "string" && rec.id) {
+      sessions.push({ ...backupRecord(rec, "summary"), v: 1, machine_id: it.mid,
+        backup_first_at: rec.backup_first_at, backup_at: rec.backup_at, gone_at: rec.gone_at });
+    } else bad++;
   }
 
   saveReadCache(cache, seen);
@@ -999,7 +1036,7 @@ export function readArchive(dir) {
   const cap = LIMIT * 4;
   const truncated = sessions.length > cap;
   if (truncated) sessions.length = cap;
-  return { dir, machines, sessions, bad, truncated };
+  return { dir, machines, sessions, bad, pending, truncated };
 }
 
 function cleanOldRelays() {
@@ -1098,9 +1135,9 @@ export async function collect() {
     archive = { dir, relay_dir: RELAY_DIR, write, read: null };
     if (READ_ARCHIVE) {
       try {
-        archive.read = readArchive(dir);
+        archive.read = await readArchive(dir, { deadline: started + READ_BUDGET_MS });
       } catch (e) {
-        archive.read = { dir, machines: [], sessions: [], bad: 0, truncated: false, error: String(e?.message ?? e).slice(0, 200) };
+        archive.read = { dir, machines: [], sessions: [], bad: 0, pending: 0, truncated: false, error: String(e?.message ?? e).slice(0, 200) };
       }
     }
   }

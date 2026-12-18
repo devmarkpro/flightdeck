@@ -144,6 +144,8 @@ Use separate folders for different trust boundaries.
 `node sessions.mjs --archive-only` updates the records without printing the index.
 `node sessions.mjs --configure off` stops new writes.
 An open Sessions view refreshes periodically while the window is visible.
+A synced folder that streams files on demand, such as Google Drive, can take several refreshes to load a large backup the first time.
+Each refresh reads the newest records first for up to 30 seconds (`--read-budget <ms>`) and shows how many are still loading.
 The installer doesn't change harness settings or install hooks.
 If you already run the optional `agent-activity.mjs` hook, it can trigger a refresh after a turn.
 

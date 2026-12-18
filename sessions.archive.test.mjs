@@ -230,6 +230,22 @@ function writeRemoteRecord(archive, i) {
   fs.writeFileSync(file, JSON.stringify(rec));
 }
 
+test("--read-budget leaves uncached records pending and a later run reads them", () => {
+  const { home } = makeHome();
+  const archive = tempArchive();
+  for (let i = 0; i < 10; i++) writeRemoteRecord(archive, i);
+  const starved = run(home, archive, ["--read-archive", "--read-budget", "0"]).out.archive.read;
+  assert.ok(starved.pending >= 10, `pending ${starved.pending}`);
+  assert.equal(starved.sessions.filter((r) => r.machine_id === "linux-remote").length, 0);
+  const later = run(home, archive, ["--read-archive"]).out.archive.read;
+  assert.equal(later.pending, 0);
+  assert.equal(later.sessions.filter((r) => r.machine_id === "linux-remote").length, 10);
+  // Once cached, a starved run still serves every record.
+  const cached = run(home, archive, ["--read-archive", "--read-budget", "0"]).out.archive.read;
+  assert.equal(cached.pending, 0);
+  assert.equal(cached.sessions.filter((r) => r.machine_id === "linux-remote").length, 10);
+});
+
 test("--max-bytes keeps every local session and the newest backup records that fit", () => {
   const { home } = makeHome();
   const archive = tempArchive();
