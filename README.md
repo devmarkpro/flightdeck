@@ -3,7 +3,7 @@
 I usually have a few coding agents running across different projects.
 What I want to know when I come back is simple: which ones need me, and where did I leave off?
 
-[Install Flightdeck](#try-it) · [Supported harnesses](#harness-support) · [Make it yours](#make-it-yours) · [MIT license](LICENSE)
+[Install Flightdeck](#try-it) · [Agent guide](AGENT_GUIDE.md) · [Supported harnesses](#harness-support) · [Make it yours](#make-it-yours) · [MIT license](LICENSE)
 
 [![Flightdeck in Blue Hour: two agents need input, three finished, and Codex is previewing a lighthouse illustration for a coastal trail guide](desktop/preview.png)](desktop/preview.png)
 
@@ -38,6 +38,18 @@ The session list stays underneath so you can open the work behind the numbers.
 | Keep your projects and agents in sight. | Give the code and its tests the whole window. |
 
 ## Try it
+
+Want your coding agent to set it up?
+Give it this prompt:
+
+```text
+Read https://raw.githubusercontent.com/devmarkpro/flightdeck/main/AGENT_GUIDE.md
+Set up Flightdeck on this machine.
+Show me the proposed links and wait for my approval before applying them.
+Keep my existing settings and leave backups and optional integrations alone.
+```
+
+### Manual setup
 
 Start Herdr desktop once and install Node 22.5 or newer on each computer where you want to search session history.
 The mods use Herdr's native JavaScript runtime and the indexer uses Node's standard library.
