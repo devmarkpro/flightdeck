@@ -1,9 +1,41 @@
 # Flightdeck for Herdr
 
-I want to know which agent needs me, jump to that terminal and get back to my work.
-Flightdeck keeps the queue and my spaces in one sidebar so I don't have to give up both sides of the terminal.
+I usually have a few coding agents running across different projects.
+What I want to know when I come back is simple: which ones need me, and where did I leave off?
 
-![Flightdeck in Blue Hour, with an example project and simulated agent activity](desktop/preview.png)
+[Install Flightdeck](#try-it) · [Supported harnesses](#harness-support) · [Make it yours](#make-it-yours) · [MIT license](LICENSE)
+
+[![Flightdeck in Blue Hour: two agents need input, three finished, and Codex is previewing a lighthouse illustration for a coastal trail guide](desktop/preview.png)](desktop/preview.png)
+
+**Two agents are waiting.**
+Click **2 waiting** to jump to the first question without going through twelve tabs.
+Once you've handled the requests, **Review** takes you through the finished work.
+
+## A tour in screenshots
+
+These are real Herdr windows with a fictional trail guide project and simulated agent activity, timings and costs.
+Click any screenshot for a closer look.
+
+### Board: which route should we take?
+
+Claude Code needs a decision about a high-tide detour.
+Select its card to read the question in the terminal on the right while the rest of the board stays visible.
+
+[![Board groups twelve agents into Needs You, Working, Done and Idle beside a route comparison and elevation chart](images/board.png)](images/board.png)
+
+### Sessions: where did the tokens go?
+
+Open **Sessions > Stats** to see two weeks of token usage, broken down by harness and project.
+The session list stays underneath so you can open the work behind the numbers.
+
+[![Sessions shows a 14-day token chart, usage by harness, top projects, reported cost and the matching session history](images/sessions.png)](images/sessions.png)
+
+### Same task, two ways to work
+
+| Orbit · Paper | Zen · Blue Hour |
+| --- | --- |
+| [![Orbit in light mode with project spaces on the left, an offline map change in the center and live agents on the right](images/orbit.png)](images/orbit.png) | [![Zen with a map cache change and the corresponding test results in two side-by-side terminals](images/zen.png)](images/zen.png) |
+| Keep your projects and agents in sight. | Give the code and its tests the whole window. |
 
 ## Try it
 
@@ -53,7 +85,7 @@ If the name has too little contrast, it uses the theme's text color instead.
 These choices live in Herdr's local shared state, not in the checkout.
 The layout and command names stay `flightdeck` so shortcuts continue to work.
 
-![The six sidebar presets and live preview](images/personalize.png)
+[![The six sidebar presets and live preview](images/personalize.png)](images/personalize.png)
 
 In **Look** you can also choose the theme, card density, inbox scope, motion, helper visibility, pane headers, memory indicator, quotas, work hours and GitHub checks.
 Choosing this space still shows waiting agents from other spaces.
@@ -81,7 +113,7 @@ For a machine without a desktop use `node sessions.mjs --configure "/absolute/pa
 The destination has to exist so a disconnected drive doesn't silently become a new local folder.
 Your sync service handles file transfer, not Herdr.
 
-![Choosing a private backup folder and how much to share](images/backup.png)
+[![Choosing a private backup folder and how much to share](images/backup.png)](images/backup.png)
 
 | Mode | What leaves this machine |
 |---|---|
@@ -201,3 +233,7 @@ Run `node --test *.test.mjs desktop/mods/agent-dock/model.test.mjs` from this fo
 Run `herdr-app check` on each mod directory, then try the inbox, settings, session details and narrow rail in a separate Herdr home.
 The native checker doesn't exercise every interaction.
 See [the layout recipe](desktop/RECIPE.md) for the rendering and integration boundaries.
+
+## License
+
+Flightdeck is available under the [MIT License](LICENSE).
