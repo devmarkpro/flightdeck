@@ -21,15 +21,19 @@ function localConfig() {
   }
 }
 
-function folder(value) {
+function folder(value, check) {
   const dir = resolve(value);
   if (!path.isAbsolute(dir)) throw new Error("Choose an absolute backup folder or a path starting with ~/");
-  if (!fs.statSync(dir, { throwIfNoEntry: false })?.isDirectory()) throw new Error("Backup folder unavailable. Check the path or mount.");
+  if (check && !fs.statSync(dir, { throwIfNoEntry: false })?.isDirectory()) throw new Error("Backup folder unavailable. Check the path or mount.");
   return dir;
 }
 
 // A cached path or mounted drive is not permission to share history.
-export function backupSettings() {
+//
+// check: false leaves the folder alone. A synced folder can block the first
+// stat for as long as macOS waits on a permission prompt or the sync client
+// wakes up, so a run that only lists local sessions must not touch it.
+export function backupSettings({ check = true } = {}) {
   try {
     const env = archiveEnv().value;
     if (env !== undefined && off(env)) return { state: "off", allowRelay: false };
@@ -46,7 +50,7 @@ export function backupSettings() {
     // a different location must not carry the previous choice across.
     const mode = env !== undefined && env !== cfg.archive ? "counts" : cfg.mode ?? "counts";
     if (!["counts", "summary"].includes(mode)) throw new Error("Backup mode must be counts or summary");
-    return { state: "enabled", dir: folder(value), mode, device, relay: cfg.relay === true };
+    return { state: "enabled", dir: folder(value, check), mode, device, relay: cfg.relay === true };
   } catch (error) {
     return { state: "error", error: error.message, allowRelay: false };
   }
