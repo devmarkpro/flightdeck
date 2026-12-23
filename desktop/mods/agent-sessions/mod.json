@@ -26,6 +26,16 @@
       "command": "mod.open",
       "args": { "name": "agent-sessions" },
       "words": "sessions history resume fork tokens popup overlay"
+    },
+    {
+      "title": "Orbit: Sessions in All Folders or This Space",
+      "command": "agent-sessions.scope",
+      "words": "sessions scope filter this space all here dock"
+    },
+    {
+      "title": "Orbit: Minimize or Expand Sessions",
+      "command": "agent-sessions.minimize",
+      "words": "sessions dock drawer collapse title bar"
     }
   ]
 }

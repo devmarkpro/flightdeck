@@ -337,6 +337,19 @@
         }
       ]
     },
+    "dock_sessions": {
+      "kind": "switch",
+      "label": "Sessions in the dock",
+      "description": "List recent sessions under the agents. Drag the line between them to share the height, or click a title to minimize it.",
+      "default": true,
+      "set": {
+        "off": {
+          "dock-sessions": {
+            "hidden": true
+          }
+        }
+      }
+    },
     "files_panel": {
       "kind": "choice",
       "label": "Files and Changes",
@@ -605,14 +618,43 @@
           }
         },
         {
-          "id": "dock-list",
-          "type": "block",
-          "content": {
-            "mod": "agent-dock",
-            "props": {
-              "part": "list"
+          "id": "dock-body",
+          "type": "column",
+          "divider": {
+            "width": 1,
+            "color": "border",
+            "hover": "accent"
+          },
+          "children": [
+            {
+              "id": "dock-list",
+              "type": "block",
+              "size": {
+                "weight": 3
+              },
+              "min": 120,
+              "content": {
+                "mod": "agent-dock",
+                "props": {
+                  "part": "list"
+                }
+              }
+            },
+            {
+              "id": "dock-sessions",
+              "type": "block",
+              "size": {
+                "weight": 2
+              },
+              "min": 36,
+              "content": {
+                "mod": "agent-sessions",
+                "props": {
+                  "part": "dock"
+                }
+              }
             }
-          }
+          ]
         },
         {
           "id": "dock-foot",

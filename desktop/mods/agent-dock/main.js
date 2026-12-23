@@ -42,6 +42,9 @@ import { navigation, quickStart, tools } from "./flight.js";
 
 const DOCK = "dock";
 const SIDEBAR = "sidebar";
+const AGENT_LIST = "dock-list";
+const SESSIONS = "dock-sessions";
+const SESSIONS_BAR = 36;
 const SIDEBAR_EXPAND = "sidebar-expand";
 const DEFAULT_SIDEBAR_WIDTH = 240;
 // Shared rather than localStorage: the head, list and foot are separate copies with
@@ -97,6 +100,18 @@ function toggleDock() {
   setShared(FOCUS_KEY, null);
   if (isRail()) unfoldDock();
   else foldDock();
+}
+
+const agentsMinimized = () => Boolean(findNode(layout(), AGENT_LIST)?.hidden);
+
+// Minimized, the agents are just their title bar and the sessions below take the height.
+function toggleAgents() {
+  const root = layout();
+  const list = findNode(root, AGENT_LIST);
+  if (!list) return;
+  // A sessions list dragged open from its own title bar has a fixed height, which would not fill.
+  if (!list.hidden && findNode(root, SESSIONS)?.size?.px > SESSIONS_BAR) run("layout.resize", { id: SESSIONS, weight: 2 });
+  run(list.hidden ? "layout.show" : "layout.hide", { id: AGENT_LIST });
 }
 
 // A hidden sidebar counts as folded: either way the panes have the width.
@@ -240,6 +255,7 @@ export default class AgentDock extends View {
           else if (command === "fold") toggleDock();
           else if (command === "focus") toggleFocus();
           else if (command === "scope") toggleScope();
+          else if (command === "minimize") toggleAgents();
           cx.notify();
         }
       });
@@ -329,6 +345,7 @@ export default class AgentDock extends View {
 
     const list = agents();
     const waiting = waitingQueue(list, terminals()).length;
+    const minimized = agentsMinimized();
     return h_flex()
       .size_full()
       .pt(11)
@@ -341,11 +358,30 @@ export default class AgentDock extends View {
         h_flex()
           .flex_1()
           .min_w(0)
-          .gap(6)
+          .gap(4)
           .items_center()
           .text_size(13)
-          .child(div().font_medium().text_color(t.foreground).child("Agents"))
-          .when(list.length > 0, (el) => el.child(div().text_color(t.dim).child(String(list.length))))
+          .child(
+            h_flex()
+              .id("dock-minimize")
+              .h(24)
+              .px(4)
+              .gap(6)
+              .flex_none()
+              .items_center()
+              .rounded(6)
+              .cursor_pointer()
+              .hover((s) => s.bg(t.hover))
+              .tooltip(minimized ? "Expand agents" : "Minimize agents")
+              .on_mouse_down("left", stop)
+              .on_click((_e, cx) => {
+                cx.stop_propagation();
+                toggleAgents();
+              })
+              .child(div().font_medium().text_color(t.foreground).child("Agents"))
+              .when(list.length > 0, (el) => el.child(div().text_color(t.dim).child(String(list.length))))
+              .child(svg(icon(minimized ? "chevron-right" : "chevron-down")).size(12).text_color(t.dim)),
+          )
           .when(waiting > 0, (el) =>
             el.child(
               h_flex()
@@ -362,7 +398,7 @@ export default class AgentDock extends View {
             ),
           ),
       )
-      .child(this.scopeToggle(t));
+      .when(!minimized, (el) => el.child(this.scopeToggle(t)));
   }
 
   // ---- foot ---------------------------------------------------------------------------

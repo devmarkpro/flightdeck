@@ -34,10 +34,21 @@
   <rect x="267" y="89" width="34" height="3" rx="1.5" fill="#8a919e"/>
   <rect x="246" y="99" width="30" height="3" rx="1.5" fill="#565b66"/>
   <rect x="288" y="99" width="16" height="3" rx="1.5" fill="#aad94c"/>
-  <rect x="238" y="116" width="74" height="30" rx="7" fill="#0d1017" stroke="#1e2430"/>
-  <rect x="246" y="123" width="38" height="4" rx="2" fill="#8a919e"/>
-  <circle cx="303" cy="125" r="3" fill="#aad94c"/>
-  <rect x="246" y="133" width="44" height="3" rx="1.5" fill="#565b66"/>
+  <rect x="234" y="116" width="86" height="1" fill="#1e2430"/>
+  <rect x="240" y="123" width="32" height="5" rx="2.5" fill="#bfbdb6"/>
+  <rect x="284" y="121" width="28" height="8" rx="4" fill="#181e2a"/>
+  <rect x="240" y="136" width="6" height="6" rx="1.5" fill="#f07178"/>
+  <rect x="250" y="135" width="40" height="3" rx="1.5" fill="#bfbdb6"/>
+  <rect x="250" y="140" width="26" height="2" rx="1" fill="#565b66"/>
+  <rect x="304" y="137" width="8" height="3" rx="1.5" fill="#565b66"/>
+  <rect x="240" y="148" width="6" height="6" rx="1.5" fill="#59c2ff"/>
+  <rect x="250" y="147" width="32" height="3" rx="1.5" fill="#bfbdb6"/>
+  <rect x="250" y="152" width="30" height="2" rx="1" fill="#565b66"/>
+  <rect x="304" y="149" width="8" height="3" rx="1.5" fill="#565b66"/>
+  <rect x="240" y="160" width="6" height="6" rx="1.5" fill="#f07178"/>
+  <rect x="250" y="159" width="44" height="3" rx="1.5" fill="#bfbdb6"/>
+  <rect x="250" y="164" width="22" height="2" rx="1" fill="#565b66"/>
+  <rect x="304" y="161" width="8" height="3" rx="1.5" fill="#565b66"/>
   <rect x="8" y="174" width="56" height="16" rx="4" fill="#11151e"/>
   <rect x="72" y="172" width="158" height="18" rx="5" fill="#11151e" stroke="#1e2430"/>
   <circle cx="84" cy="181" r="3" fill="#59c2ff"/>

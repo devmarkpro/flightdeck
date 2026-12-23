@@ -9,6 +9,7 @@ import { jsonl, makeHome } from "./test-fixtures.mjs";
 import { backupView } from "./desktop/mods/agent-sessions/backup-state.js";
 import { identity, readableInk, STYLES } from "./desktop/mods/agent-dock/identity.js";
 import { HARNESS, sessionArgs } from "./desktop/mods/agent-sessions/harnesses.js";
+import { inFolder, recentSessions, spaceFolders } from "./desktop/mods/agent-sessions/recent.js";
 import { providerConfig, providerResult } from "./desktop/mods/dev-pulse/provider.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -232,6 +233,35 @@ test("relay needs both machines' consent and only consumes its own temporary fil
   assert.ok(run(home, ["--relay", settings], { env }).relay.error);
   assert.ok(fs.existsSync(settings));
   assert.deepEqual(fs.readdirSync(archive), []);
+});
+
+test("Here matches a space's folders and what is under them, but a home folder or drive only itself", () => {
+  const unix = { home: "/home/me" };
+  assert.ok(inFolder("/home/me/dev/atlas/web", "/home/me/dev/atlas/", unix));
+  assert.ok(!inFolder("/home/me/dev/atlas-old", "/home/me/dev/atlas", unix));
+  assert.ok(!inFolder("/home/me/dev", "/home/me/dev/atlas", unix));
+  assert.ok(inFolder("/home/me", "/home/me", unix));
+  for (const broad of ["/home/me", "/home", "/"]) assert.ok(!inFolder("/home/me/dev/atlas", broad, unix));
+  assert.ok(!inFolder(null, "/home/me", unix));
+  const windows = { home: "C:\\Users\\me", windows: true };
+  assert.ok(inFolder("c:/users/ME/dev/Atlas/web", "C:\\Users\\me\\dev\\atlas", windows));
+  assert.ok(!inFolder("C:\\Users\\me\\dev", "c:\\users\\ME", windows));
+  assert.ok(!inFolder("D:\\atlas", "D:\\", windows));
+
+  const space = { folder: "", tabs: [{ id: "a" }] };
+  const panes = [{ tab: "a", cwd: "/work" }, { tab: "a", cwd: null }, { tab: "b", cwd: "/other" }];
+  assert.deepEqual(spaceFolders(space, panes, "/home/me"), ["/home/me", "/work"]);
+  assert.deepEqual(spaceFolders({ ...space, folder: "/work" }, panes, "/home/me"), ["/work"]);
+});
+
+test("the dock lists sessions newest first, without subagents or archive-only results", () => {
+  const all = [
+    { id: "old", updated: 1 }, { id: "new", updated: 3 }, { id: "undated" },
+    { id: "child", updated: 4, parent: "new" }, { id: "archived", updated: 5, backup_only: true },
+  ];
+  assert.deepEqual(recentSessions(all).map((s) => s.id), ["new", "old", "undated"]);
+  assert.deepEqual(recentSessions(all, (s) => s.id === "old").map((s) => s.id), ["old"]);
+  assert.equal(all[0].id, "old", "the shared list keeps its order");
 });
 
 test("draft mode never masquerades as the saved backup and searchable text requires confirmation", () => {

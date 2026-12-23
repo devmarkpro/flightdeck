@@ -21,7 +21,9 @@ import {
 } from "herdr";
 
 import { backupView } from "./backup-state.js";
+import { dockScope, sessionsDock, setDockScope, toggleSessions } from "./dock.js";
 import { HARNESS, HARNESS_ORDER, sessionArgs } from "./harnesses.js";
+import { inFolder, normPath, recentSessions, spaceFolders } from "./recent.js";
 
 const PERIODS = [
   { key: "24h", label: "24h", ms: 864e5 },
@@ -126,10 +128,6 @@ function dayKey(ms) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-function normPath(p) {
-  return String(p ?? "").replace(/\\/g, "/").replace(/\/+$/, "");
-}
-
 function samePath(a, b, windows) {
   const x = normPath(a);
   const y = normPath(b);
@@ -178,6 +176,10 @@ function machineGlyph(info) {
 export default class AgentSessions extends View {
   init(_props, cx) {
     this.overlay = props()?.overlay ?? null;
+    // Orbit keeps a short copy under its agents, next to any full one.
+    this.dock = props()?.part === "dock";
+    this.hoveredRow = null;
+    this.height = null;
     this.byMachine = new Map(); // key -> { name, status, data, error, at }
     this.backup = null;
     this.relayedAt = new Map();
@@ -237,6 +239,14 @@ export default class AgentSessions extends View {
     cx.spawn(async (cx) => {
       for (;;) {
         const c = await nextCommand();
+        // Commands reach every shown copy; all but these belong to the full view.
+        if (this.dock) {
+          if (c === "focus") this.handle.focus();
+          else if (c === "scope") setDockScope(dockScope() === "space" ? "all" : "space");
+          else if (c === "minimize") toggleSessions(this);
+          cx.notify();
+          continue;
+        }
         // Bindable in keys.json as agent-sessions.<command>.
         if (c === "focus") this.input.focus();
         else if (c === "refresh") this.refreshAll(cx);
@@ -368,14 +378,14 @@ export default class AgentSessions extends View {
     try {
       // This computer first: its answer names the indexer's real path, which
       // WSL machines without their own clone fall back to.
-      await this.refreshMachine(null, cx, "", ["--read-archive"]);
+      await this.refreshMachine(null, cx, "", this.dock ? [] : ["--read-archive"]);
       const fallback = wslMountPath(this.byMachine.get("local")?.data?.script ?? "");
       const others = machines().filter((m) => m.name && m.layout !== "unavailable");
       await Promise.all(others.map((m) => this.refreshMachine(m.name, cx, fallback)));
       for (const key of [...this.byMachine.keys()]) {
         if (key !== "local" && !others.some((m) => m.name === key)) this.byMachine.delete(key);
       }
-      await this.relayAll();
+      if (!this.dock) await this.relayAll();
     } finally {
       this.busy = false;
       cx.notify();
@@ -422,7 +432,8 @@ export default class AgentSessions extends View {
       });
     }
     // A task may run far longer than a render, so the new data is indexed here.
-    this.view();
+    if (this.dock) this.allSessions();
+    else this.view();
     cx.notify();
   }
 
@@ -589,6 +600,30 @@ export default class AgentSessions extends View {
       map.set(`${mkey}|${e.kind}|${e.session_id}`, { address: addr, agent: status.get(addr) ?? null });
     }
     return map;
+  }
+
+  // ------------------------------------------------------------ Orbit's dock
+
+  // Only sessions whose agent is still listed: telemetry can outlive the terminal.
+  runningSessions() {
+    return new Map([...this.liveIndex()].filter(([, l]) => l.agent));
+  }
+
+  dockSessions(scope, live) {
+    const all = this.allSessions();
+    const space = scope === "space" ? spaces().find((sp) => sp.active) ?? null : null;
+    const machine = space?.machine ?? null;
+    const info = this.byMachine.get(machine ?? "local")?.data?.machine ?? null;
+    const folders = space ? spaceFolders(space, panes(), info?.home) : [];
+    const running = space ? [...live].filter(([, l]) => l.agent.space === space.id).map(([key]) => key) : [];
+    const stamp = JSON.stringify([scope, space?.id ?? null, folders, running]);
+    if (this._dock?.all === all && this._dock.stamp === stamp) return this._dock.list;
+    const options = { home: info?.home, windows: info?.os === "windows" };
+    const inSpace = new Set(running);
+    const here = (s) =>
+      inSpace.has(s.key) || ((s.machine ?? null) === machine && folders.some((f) => inFolder(s.cwd, f, options)));
+    this._dock = { all, stamp, list: recentSessions(all, scope === "space" ? here : null) };
+    return this._dock.list;
   }
 
   filtered() {
@@ -1568,6 +1603,7 @@ export default class AgentSessions extends View {
 
   render(cx) {
     const t = theme();
+    if (this.dock) return sessionsDock(this, t, { ago, machineLabel });
     const view = this.view();
     const { index, rows } = view;
     const live = this.liveIndex();
