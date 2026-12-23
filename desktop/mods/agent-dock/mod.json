@@ -68,6 +68,11 @@
       "title": "Orbit: Agents in All Spaces or This Space",
       "command": "agent-dock.scope",
       "words": "agents scope filter this space all spaces here"
+    },
+    {
+      "title": "Orbit: Minimize or Expand Agents",
+      "command": "agent-dock.minimize",
+      "words": "agents dock drawer collapse title bar"
     }
   ],
   "overlay": {

@@ -83,7 +83,11 @@ An existing file with the same name stops installation before it creates any lin
 
 Use **Commands** to search for Flightdeck, Sessions, Git or Markdown.
 For a quieter view, fold the sidebar or switch to Zen.
-Orbit keeps agents on the right, Board groups work by status and Studio keeps the traditional workspace.
+Orbit keeps agents on the right with recent sessions below them, Board groups work by status and Studio keeps the traditional workspace.
+In Orbit, **All** and **Here** filter each list; for sessions, **Here** means this space's folders.
+Click **Agents** or **Sessions** to minimize that list to its title bar, or drag the line between them.
+Select a session to open its details, or hover it for **Resume**. A running session goes to its terminal.
+Turn the sessions list off in **Look** if you only want agents.
 Switch back to Herdr's own layout in **Look** whenever you want.
 To uninstall, switch layouts first and remove only the links pointing into this checkout, including the indexer link.
 Your sessions, settings and backup folder stay where they are.
