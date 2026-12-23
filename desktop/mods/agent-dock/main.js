@@ -39,7 +39,8 @@ import {
 } from "./model.js";
 
 import { customize, newEditor, personalize } from "./personalize.js";
-import { navigation, quickStart, tools } from "./flight.js";
+import { look, navigation, quickStart, tools } from "./flight.js";
+import { lookPanel, newLook } from "./look.js";
 
 const DOCK = "dock";
 const SIDEBAR = "sidebar";
@@ -236,6 +237,7 @@ export default class AgentDock extends View {
   init(_props, cx) {
     this.part = props()?.part ?? (props()?.overlay ? "guide" : "list");
     if (this.part === "personalize") this.editor = newEditor();
+    if (this.part === "look") this.look = newLook(cx);
     this.hoveredCard = null;
     this.hovering = false;
     this.lastGroups = null;
@@ -968,7 +970,7 @@ export default class AgentDock extends View {
       return root.child(
         this.emptyState(t, "empty-space", "No agents in this space", `${p.hidden} more in other spaces.`, {
           label: flight() ? "Change scope" : "Show all",
-          run: () => flight() ? run("app.settings", { section: "look" }) : setShared(SCOPE_KEY, "all"),
+          run: () => flight() ? look() : setShared(SCOPE_KEY, "all"),
         }),
       );
     }
@@ -1014,7 +1016,7 @@ export default class AgentDock extends View {
           .text_color(t.dim)
           .cursor_pointer()
           .hover((s) => s.bg(t.hover).text_color(t.foreground))
-          .on_click(() => flight() ? run("app.settings", { section: "look" }) : setShared(SCOPE_KEY, "all"))
+          .on_click(() => flight() ? look() : setShared(SCOPE_KEY, "all"))
           .child(`${p.hidden} more in other spaces`),
       );
     }
@@ -1063,6 +1065,7 @@ export default class AgentDock extends View {
   render(cx) {
     const t = theme();
     if (this.part === "personalize") return personalize(t, this.editor);
+    if (this.part === "look") return lookPanel(t, this.look);
     if (this.part === "guide") return quickStart(t);
     if (this.part === "nav") return navigation(t, isRail(), expandSidebar);
     if (this.part === "tools") return tools(t, isRail());

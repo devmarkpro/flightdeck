@@ -1,6 +1,6 @@
 import { div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { agents, closeOverlay, focused, layout, layoutOptions, props, run, setShared, shared, spaces, terminals } from "herdr";
+import { agents, closeOverlay, focused, layout, layoutOptions, openOverlay, props, run, setShared, shared, spaces, terminals } from "herdr";
 import { currentBrand, customize, wordmark } from "./personalize.js";
 import { attention, findNode } from "./model.js";
 
@@ -8,7 +8,7 @@ const plane = "mods/agent-dock/flight.svg";
 const history = "mods/agent-sessions/history.svg";
 const guide = () => run("mod.open", { name: "agent-dock" });
 const sessions = () => run("mod.open", { name: "agent-sessions" });
-const look = () => run("app.settings", { section: "look" });
+export const look = () => openOverlay({ mod: "agent-dock", kind: "dialog", width: 600, height: 640, props: { part: "look" } });
 const switchView = (child) => run("layout.select", { stack: "flight-views", child });
 
 function action(t, id, label, click) {

@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { jsonl, makeHome } from "./test-fixtures.mjs";
 import { backupView } from "./desktop/mods/agent-sessions/backup-state.js";
 import { identity, readableInk, STYLES } from "./desktop/mods/agent-dock/identity.js";
+import { optionRows, parseSettings, themeGroups, withAppearance, withOption } from "./desktop/mods/agent-dock/look-model.js";
 import { HARNESS, sessionArgs } from "./desktop/mods/agent-sessions/harnesses.js";
 import { inFolder, recentSessions, spaceFolders } from "./desktop/mods/agent-sessions/recent.js";
 import { providerConfig, providerResult } from "./desktop/mods/dev-pulse/provider.js";
@@ -292,4 +293,40 @@ test("Orbit's extra visuals start off, and every backdrop has its artwork", () =
     const paint = backdrop.set[value].root.background;
     assert.ok(paint.gradient || fs.existsSync(path.join(root, "desktop", paint.image)), value);
   }
+});
+
+test("Look offers every option of every layout, with its saved or default value", () => {
+  const dir = path.join(root, "desktop/layouts");
+  for (const file of fs.readdirSync(dir)) {
+    const { options } = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8"));
+    const rows = optionRows(options, {});
+    assert.deepEqual(rows.map((r) => r.key), Object.keys(options), file);
+    for (const r of rows) assert.ok(r.choices.some((c) => c.value === r.value), `${file} ${r.key}`);
+  }
+  const declared = { glow: { kind: "switch", label: "Glow", default: false }, odd: { kind: "slider" } };
+  assert.deepEqual(optionRows(declared, { glow: true }).map((r) => [r.key, r.value]), [["glow", true]]);
+  assert.deepEqual(optionRows(undefined, undefined), []);
+});
+
+test("Look changes one setting and keeps the rest, and never overwrites a broken file", () => {
+  const person = { zoom: 1.2, appearance: "dark", layouts: { orbit: { helpers: "show" }, zen: { hindsight: "hide" } } };
+  const before = structuredClone(person);
+  assert.deepEqual(withOption(person, "orbit", "status_glow", true), {
+    ...before, layouts: { orbit: { helpers: "show", status_glow: true }, zen: { hindsight: "hide" } },
+  });
+  assert.deepEqual(withOption({}, "orbit", "backdrop", "coast"), { layouts: { orbit: { backdrop: "coast" } } });
+  assert.equal(withAppearance(person, "light").appearance, "light");
+  assert.equal("appearance" in withAppearance(person, "system"), false);
+  assert.deepEqual(person, before);
+  assert.deepEqual(parseSettings(null), {});
+  for (const raw of ["{", "[]", "null", "7"]) assert.throws(() => parseSettings(raw), /has errors/);
+  assert.throws(() => withOption({ layouts: [] }, "orbit", "helpers", "show"), /has errors/);
+  assert.throws(() => withOption({ layouts: { orbit: "x" } }, "orbit", "helpers", "show"), /has errors/);
+});
+
+test("Look splits themes by lightness and leaves out one that belongs to another layout", () => {
+  const themes = [{ name: "ink", light: false }, { name: "paper", light: true }, { name: "win98", light: true }];
+  const names = (g) => [g.dark, g.light].map((l) => l.map((x) => x.name));
+  assert.deepEqual(names(themeGroups(themes, ["orbit", "win98"], "orbit")), [["ink"], ["paper"]]);
+  assert.deepEqual(names(themeGroups(themes, ["orbit", "win98"], "win98")), [["ink"], ["paper", "win98"]]);
 });

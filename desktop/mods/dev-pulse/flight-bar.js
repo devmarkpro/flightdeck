@@ -29,5 +29,5 @@ export function flightBar(t, view, { telemetry, memory, showMemory, bank, hours,
       memory?.tooltip || memoryLabel, () => provider ? view.openMemoryPopup() : view.openHindsightPopup(),
       provider ? view.memoryTone(t, memory) : view.hs.online ? t.done : t.dim)))
     .when(width > 240, (el) => el.child(control("docs", "book", width > 750 ? "Docs" : "", "Preview Markdown", () => run("mod.open", { name: "md-preview" }))))
-    .child(control("theme", "palette", width > 360 ? "Look" : "", "Theme and layout settings", () => run("app.settings", { section: "look" })));
+    .child(control("theme", "palette", width > 360 ? "Look" : "", "Theme and layout settings", () => view.openLook()));
 }

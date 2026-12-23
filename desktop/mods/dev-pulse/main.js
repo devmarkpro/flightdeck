@@ -664,11 +664,18 @@ export default class DevPulse extends View {
         } else if (cmd === "git" && this.git?.isRepo) {
           this.openGitPopup();
           cx.notify();
+        } else if (cmd === "look") {
+          this.openLook();
         } else if (cmd === "next-blocked") {
           this.focusStatus("blocked");
         }
       }
     });
+  }
+
+  // The panel lives with the dock's other dialogs.
+  openLook() {
+    openOverlay({ mod: "agent-dock", kind: "dialog", width: 600, height: 640, props: { part: "look" } });
   }
 
   toggleLimits() {
@@ -3912,6 +3919,24 @@ export default class DevPulse extends View {
                 .on_click(() => this.cycleTheme())
                 .child(svg("mods/dev-pulse/palette.svg").size(12).text_color(t.accent))
                 .child(currentThemeLabel),
+            ),
+          )
+          .child(
+            own(
+              h_flex()
+                .id("dp-look")
+                .size(22)
+                .flex_none()
+                .items_center()
+                .justify_center()
+                .rounded(6)
+                .text_color(t.muted)
+                .cursor_pointer()
+                .hover((s) => s.bg(t.hover).text_color(t.foreground))
+                .tooltip("Look: themes and layout options")
+                .accessibility_label("Look: themes and layout options")
+                .on_click(() => this.openLook())
+                .child(svg("mods/dev-pulse/sliders.svg").size(12)),
             ),
           )
           .child(
