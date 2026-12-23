@@ -34,8 +34,8 @@ The session list stays underneath so you can open the work behind the numbers.
 
 | Orbit · Paper | Zen · Blue Hour |
 | --- | --- |
-| [![Orbit in light mode with project spaces on the left, an offline map change in the center and live agents on the right](images/orbit.png)](images/orbit.png) | [![Zen with a map cache change and the corresponding test results in two side-by-side terminals](images/zen.png)](images/zen.png) |
-| Keep your projects and agents in sight. | Give the code and its tests the whole window. |
+| [![Orbit in light mode with project spaces on the left, an offline map change in the center and live agents above recent sessions on the right](images/orbit.png)](images/orbit.png) | [![Zen with a map cache change and the corresponding test results in two side-by-side terminals](images/zen.png)](images/zen.png) |
+| Keep your projects, agents and recent sessions in sight. | Give the code and its tests the whole window. |
 
 ## Try it
 
