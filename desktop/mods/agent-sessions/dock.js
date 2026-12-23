@@ -2,7 +2,7 @@
 // actions; this only draws them.
 import { div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { checking, layout, openOverlay, run, setShared, settings, shared } from "herdr";
+import { checking, layout, layoutOptions, openOverlay, run, setShared, settings, shared } from "herdr";
 import { HARNESS, sessionArgs } from "./harnesses.js";
 import { normPath } from "./recent.js";
 
@@ -242,6 +242,12 @@ function emptyText(view, scope) {
   return scope === "space" ? "No sessions in this space's folders" : "No sessions found yet";
 }
 
+// Two drawings on top of each other, each in one theme color, so they follow any theme.
+function illustration(t) {
+  const layer = (file, color) => svg(`mods/agent-dock/art/${file}.svg`).absolute().top(0).left(0).w(120).h(72).text_color(color);
+  return div().relative().flex_none().w(120).h(72).child(layer("empty-sessions", t.dim)).child(layer("empty-sessions-light", t.accent));
+}
+
 export function sessionsDock(view, t, labels) {
   const rail = view.width / zoom() < RAIL_MAX_WIDTH;
   const scope = rail ? "all" : dockScope();
@@ -249,6 +255,9 @@ export function sessionsDock(view, t, labels) {
   const list = view.dockSessions(scope, live);
   const shown = list.slice(0, MAX_ROWS);
   const more = list.length - shown.length;
+  const nothing = list.length === 0 ? emptyText(view, scope) : "";
+  // Only for a list that is really empty, not one still loading or failing.
+  const drawn = nothing.startsWith("No sessions") && layoutOptions().illustrations === true;
   const body = v_flex()
     .id(rail ? "sessions-rail" : "sessions-dock")
     .flex_1()
@@ -279,8 +288,9 @@ export function sessionsDock(view, t, labels) {
               .child(`${more} more in Sessions`),
           ),
         )
-        .when(list.length === 0, (x) =>
-          x.child(div().pt(12).px(8).text_center().text_size(11.5).line_height("17px").text_color(t.dim).child(emptyText(view, scope))),
+        .when(drawn, (x) => x.child(h_flex().flex_none().pt(16).justify_center().child(illustration(t))))
+        .when(Boolean(nothing), (x) =>
+          x.child(div().pt(12).px(8).text_center().text_size(11.5).line_height("17px").text_color(t.dim).child(nothing)),
         ),
     );
   return v_flex()
@@ -288,7 +298,7 @@ export function sessionsDock(view, t, labels) {
     .size_full()
     .min_h(0)
     .overflow_hidden()
-    .bg(t.chrome)
+    .bg((layoutOptions().backdrop ?? "off") === "off" ? t.chrome : `${t.chrome.slice(0, 7)}a6`)
     .text_color(t.foreground)
     .on_size_change(({ width, height }, cx) => {
       view.width = width;

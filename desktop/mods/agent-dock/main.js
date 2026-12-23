@@ -31,6 +31,7 @@ import {
   formatTokens,
   formatUsd,
   helperTree,
+  justFinished,
   attention,
   plan,
   shortModel,
@@ -55,6 +56,8 @@ const FOCUS_KEY = "agent-dock.focus";
 const AUTO_FOLDED_KEY = "agent-dock.auto-folded";
 
 const icon = (name) => `mods/agent-dock/${name}.svg`;
+// With a backdrop the layout paints behind the dock. A veil lets it through but keeps small text readable.
+const hasBackdrop = () => (layoutOptions().backdrop ?? "off") !== "off";
 const stop = (_e, cx) => cx.stop_propagation();
 
 function withAlpha(hex, alpha2) {
@@ -199,6 +202,12 @@ function statusMark(t, status, size = 12) {
   return slot.child(div().size(7).rounded_full().border(1.5).border_color(t.unknown ?? t.dim));
 }
 
+// Two drawings on top of each other, each in one theme color, so they follow any theme.
+function illustration(t, name) {
+  const layer = (file, color) => svg(`mods/agent-dock/art/${file}.svg`).absolute().top(0).left(0).w(120).h(72).text_color(color);
+  return div().relative().flex_none().w(120).h(72).mb(4).child(layer(name, t.dim)).child(layer(`${name}-light`, t.accent));
+}
+
 function iconButton(t, id, glyph, label, action, { active = false, size = 26 } = {}) {
   return h_flex()
     .id(id)
@@ -232,6 +241,7 @@ export default class AgentDock extends View {
     this.lastGroups = null;
     this.details = new Set();
     this.folded = new Set();
+    this.lit = new Set();
     this.idleKey = flight() ? "flightdeck.idle.open" : "idle.open";
     const idle = localStorage.getItem(this.idleKey);
     this.idleChoice = idle == null ? null : idle === "true";
@@ -613,6 +623,29 @@ export default class AgentDock extends View {
     return chips;
   }
 
+  // Light under a card: a slow pulse while the agent waits, one fade when it finishes. Both
+  // run natively, without redrawing the dock.
+  glow(t, a) {
+    const light = (id, color) => div().id(id).absolute().inset_0().rounded(8).bg(withAlpha(color, "38"));
+    if (a.status === "blocked") return light(`dock-glow-${a.address}`, t.blocked).loop("opacity", { from: 0.1, to: 1, period: 2800 });
+    if (a.status !== "done") return null;
+    return light(`dock-lit-${a.address}`, t.done)
+      .opacity(this.lit.has(a.address) ? 1 : 0)
+      .transition("opacity", { duration: 2400, easing: "ease-out" });
+  }
+
+  noteFinished(all, cx) {
+    const fresh = layoutOptions().status_glow === true ? justFinished(this.statuses, all) : [];
+    this.statuses = new Map(all.map((a) => [a.address, a.status]));
+    if (fresh.length === 0) return;
+    for (const address of fresh) this.lit.add(address);
+    // Drawn lit once, then let go: the change is what the transition fades.
+    cx.timer.after(120, (cx) => {
+      for (const address of fresh) this.lit.delete(address);
+      cx.notify();
+    });
+  }
+
   card(t, a, ctx) {
     const { tabs, paneMap, spaceMap, telemetry, plan: p, listed, shownTerminal, now, compact } = ctx;
     const tel = telemetry[a.address] ?? null;
@@ -769,6 +802,7 @@ export default class AgentDock extends View {
       );
 
     const inbox = flight();
+    const glow = layoutOptions().status_glow === true ? this.glow(t, a) : null;
     const borderColor = blocked ? t.blocked : isFocused ? t.accent : inbox ? t.chrome : t.border;
     return v_flex()
       .id(`dock-card-${a.address}`)
@@ -791,6 +825,7 @@ export default class AgentDock extends View {
         cx.notify();
       })
       .on_click(() => run("agent.focus", { terminal: a.address }))
+      .when(Boolean(glow), (el) => el.relative().child(glow))
       .child(titleRow)
       .when(!compact && Boolean(where), (el) => el.child(div().h(15).truncate().text_size(11).text_color(t.dim).child(where)))
       .when(Boolean(activityRow), (el) => el.child(activityRow))
@@ -843,13 +878,14 @@ export default class AgentDock extends View {
       );
   }
 
-  emptyState(t, title, body, action) {
+  emptyState(t, art, title, body, action) {
     return v_flex()
       .flex_1()
       .px(16)
       .pt(24)
       .gap(8)
       .items_center()
+      .when(layoutOptions().illustrations === true, (el) => el.child(illustration(t, art)))
       .child(div().text_size(12.5).font_medium().text_color(t.muted).child(title))
       .child(div().text_size(11.5).line_height("17px").text_color(t.dim).text_center().child(body))
       .when(Boolean(action), (el) =>
@@ -875,9 +911,10 @@ export default class AgentDock extends View {
       );
   }
 
-  list(t) {
+  list(t, cx) {
     const rail = isRail();
     const all = agents();
+    this.noteFinished(all, cx);
     const terms = terminals();
     const statusBy = new Map(all.map((a) => [a.address, a.status]));
     const activeSpace = spaces().find((s) => s.active)?.id ?? null;
@@ -921,7 +958,7 @@ export default class AgentDock extends View {
 
     if (all.length === 0) {
       return root.child(
-        this.emptyState(t, "Start with one task", "Open an agent in a new tab. When it needs you, its task will appear here.", {
+        this.emptyState(t, "empty-agents", "Start with one task", "Open an agent in a new tab. When it needs you, its task will appear here.", {
           label: "Choose an agent",
           run: () => openOverlay({ mod: "new-menu", kind: "popup", width: 250, height: 512 }),
         }),
@@ -929,7 +966,7 @@ export default class AgentDock extends View {
     }
     if (p.groups.length === 0) {
       return root.child(
-        this.emptyState(t, "No agents in this space", `${p.hidden} more in other spaces.`, {
+        this.emptyState(t, "empty-space", "No agents in this space", `${p.hidden} more in other spaces.`, {
           label: flight() ? "Change scope" : "Show all",
           run: () => flight() ? run("app.settings", { section: "look" }) : setShared(SCOPE_KEY, "all"),
         }),
@@ -1023,14 +1060,14 @@ export default class AgentDock extends View {
       );
   }
 
-  render() {
+  render(cx) {
     const t = theme();
     if (this.part === "personalize") return personalize(t, this.editor);
     if (this.part === "guide") return quickStart(t);
     if (this.part === "nav") return navigation(t, isRail(), expandSidebar);
     if (this.part === "tools") return tools(t, isRail());
     const parts = { head: () => this.head(t), foot: () => this.foot(t), "expand-left": () => this.expandLeft(t) };
-    const body = (parts[this.part] ?? (() => this.list(t)))();
-    return div().size_full().bg(t.chrome).child(body);
+    const body = (parts[this.part] ?? (() => this.list(t, cx)))();
+    return div().size_full().bg(hasBackdrop() ? withAlpha(t.chrome, "a6") : t.chrome).child(body);
   }
 }

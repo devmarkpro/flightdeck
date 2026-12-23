@@ -8,6 +8,7 @@ import {
   formatTokens,
   formatUsd,
   helperTree,
+  justFinished,
   nextInQueue,
   plan,
   shortModel,
@@ -181,4 +182,13 @@ test("attention cycles completions, preserving priority for requests and helpers
   assert.equal(attention([...done, agent("wait", "blocked")], [], "one").target, "wait");
   assert.equal(attention(done, [{ address: "child", parent: "two", state: "live", status: "error" }], null).target, "child");
   assert.equal(attention([agent("busy", "working")], [], null).target, null);
+});
+
+test("a finish is news once, and never for an agent first seen done", () => {
+  const seen = (...list) => new Map(list.map((a) => [a.address, a.status]));
+  const done = agent("one", "done");
+  assert.deepEqual(justFinished(undefined, [done]), []);
+  assert.deepEqual(justFinished(seen(), [done]), []);
+  assert.deepEqual(justFinished(seen(agent("one", "working")), [done, agent("two", "working")]), ["one"]);
+  assert.deepEqual(justFinished(seen(done), [done]), []);
 });

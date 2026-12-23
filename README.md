@@ -88,6 +88,8 @@ In Orbit, **All** and **Here** filter each list; for sessions, **Here** means th
 Click **Agents** or **Sessions** to minimize that list to its title bar, or drag the line between them.
 Select a session to open its details, or hover it for **Resume**. A running session goes to its terminal.
 Turn the sessions list off in **Look** if you only want agents.
+Orbit also has optional artwork in **Look**, all off to start with: **Backdrop** (Glow, Contours or Coast) behind the panes, **Illustrations** in empty lists and **Status glow** on the agent cards.
+The artwork follows light and dark themes, and terminals keep their solid background.
 Switch back to Herdr's own layout in **Look** whenever you want.
 To uninstall, switch layouts first and remove only the links pointing into this checkout, including the indexer link.
 Your sessions, settings and backup folder stay where they are.
