@@ -50,7 +50,7 @@ Resolve links from the repository root and read only the section needed for the 
 | Task | Read or do this |
 |---|---|
 | Name, logo, colors, font | Click the sidebar name, preview, then save. See [personalization](README.md#make-it-yours). |
-| Layout, density, motion, scope | Use **Settings > Look**. Check [available options](desktop/layouts/flightdeck.json) before changing settings. |
+| Layout, density, motion, scope | Use **Flightdeck: Look** in the command palette. Check [available options](desktop/layouts/flightdeck.json) before changing settings. |
 | Resume, fork or add a harness | Check [harness support](README.md#harness-support). A backup alone can't resume a session. |
 | SSH, WSL or sync | Follow [machine setup](README.md#find-sessions-from-another-machine). Preview `node install.mjs --index-only` on the agent host and add `--apply` once approved. Get separate consent for sharing plain-text prompt excerpts. |
 | Memory or activity | Read [provider setup](README.md#connect-a-memory-service) or [activity hooks](README.md#activity). Keep credentials and adapters outside the checkout. |

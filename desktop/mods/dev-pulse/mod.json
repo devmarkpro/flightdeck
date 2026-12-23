@@ -3,6 +3,11 @@
   "title": "Dev Pulse",
   "palette": [
     {
+      "title": "Flightdeck: Look",
+      "command": "dev-pulse.look",
+      "words": "settings theme appearance options backdrop glow density motion"
+    },
+    {
       "title": "Agent Session & Quota Telemetry",
       "command": "dev-pulse.telemetry",
       "words": "quota limits context cache tokens cost burn rate claude codex antigravity"
