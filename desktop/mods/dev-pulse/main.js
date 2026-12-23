@@ -3640,7 +3640,7 @@ export default class DevPulse extends View {
       .px(12)
       .items_center()
       .justify_between()
-      .bg(t.chrome)
+      .when((layoutOptions().backdrop ?? "off") === "off", (el) => el.bg(t.chrome))
       .when(!this.header, (el) => el.border_t(1).border_color(t.border))
       .when(this.header, (el) => el.border_b(1).border_color(t.border))
       .text_size(11.5)

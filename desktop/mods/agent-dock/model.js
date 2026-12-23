@@ -234,3 +234,10 @@ export function attention(agents, terminals, current) {
   const queue = waiting.length ? waiting : done;
   return { target: nextInQueue(queue, current), waiting: waiting.length, count: queue.length };
 }
+
+// Agents that finished since the last look. The first look only takes note: an agent that was
+// already done when the dock opened is not news.
+export function justFinished(before, agents) {
+  if (!before) return [];
+  return agents.filter((a) => a.status === "done" && before.has(a.address) && before.get(a.address) !== "done").map((a) => a.address);
+}

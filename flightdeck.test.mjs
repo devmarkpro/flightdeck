@@ -277,3 +277,19 @@ test("draft mode never masquerades as the saved backup and searchable text requi
   assert.equal(backupView(null, "/other", "summary", true).label, "Confirm text backup");
   assert.equal(backupView(null, "/other", "summary", true).active, "Off");
 });
+
+test("Orbit's extra visuals start off, and every backdrop has its artwork", () => {
+  const { options } = JSON.parse(fs.readFileSync(path.join(root, "desktop/layouts/orbit.json"), "utf8"));
+  assert.equal(options.illustrations.default, false);
+  assert.equal(options.status_glow.default, false);
+  const { backdrop } = options;
+  assert.equal(backdrop.default, "off");
+  assert.equal(backdrop.set.off, undefined);
+  // Later options win, so the backdrop has to come after the gaps to clear their solid fill.
+  const order = Object.keys(options);
+  assert.ok(order.indexOf("backdrop") > order.indexOf("pane_gaps"));
+  for (const { value } of backdrop.choices.filter((c) => c.value !== "off")) {
+    const paint = backdrop.set[value].root.background;
+    assert.ok(paint.gradient || fs.existsSync(path.join(root, "desktop", paint.image)), value);
+  }
+});
