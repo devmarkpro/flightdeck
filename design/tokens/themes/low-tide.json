@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../core/schema/theme.schema.json",
+  "id": "low-tide",
+  "name": "Low Tide",
+  "appearance": "light",
+  "targets": ["herdr", "rex"],
+  "terminal": {
+    "background": "#f4f1ea",
+    "foreground": "#1d2833",
+    "selection": "#c9dfdc",
+    "cursor": "#137a6f",
+    "ansi": [
+      "#2b3a47", "#b23a2e", "#2f7340", "#8a5d00", "#2a5cad", "#83459f", "#14707a", "#b7b0a3",
+      "#5e6b77", "#c4493a", "#3b8650", "#9d6b06", "#3a6bbd", "#9353b0", "#1f818b", "#d9d3c7"
+    ]
+  },
+  "ui": {
+    "background": "#f4f1ea", "chrome": "#ebe6dc", "canvas": "#ebe6dc", "surface": "#faf8f3",
+    "popover": "#fbf9f5", "raised": "#ffffff", "hover": "#e7e1d5", "selected": "#d9e7e4",
+    "border": "#d6cfc1", "input": "#b3aa9a", "ring": "#1f8f86", "foreground": "#1d2833",
+    "muted": "#4f5d69", "dim": "#66727d", "accent": "#0f6f65", "accent_foreground": "#ffffff",
+    "solid": "#0f6f65", "solid_foreground": "#ffffff", "selection": "#c9dfdc",
+    "working": "#2a5cad", "blocked": "#a84d07", "done": "#0f6f65", "idle": "#66727d", "unknown": "#83459f"
+  }
+}

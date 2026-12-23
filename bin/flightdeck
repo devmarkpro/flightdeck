@@ -1,0 +1,5 @@
+#!/usr/bin/env node
+// The flightdeck command. See core/cli.mjs for what it does.
+import { main } from "../core/cli.mjs";
+
+await main();

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "session-index.schema.json",
+  "title": "Session index",
+  "description": "What `flightdeck sessions` (core/sessions/indexer.mjs) prints: this machine's sessions, and with --read-archive the backup folder's.",
+  "type": "object",
+  "required": ["v", "generated_at", "machine", "harnesses", "truncated", "daily", "sessions"],
+  "properties": {
+    "v": { "const": 1 },
+    "generated_at": { "type": "number" },
+    "took_ms": { "type": "number" },
+    "machine": {
+      "type": "object",
+      "required": ["id", "label", "os"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+        "label": { "type": "string" },
+        "os": { "enum": ["macos", "linux", "wsl", "windows"] },
+        "hostname": { "type": "string" },
+        "wsl_distro": { "type": ["string", "null"] },
+        "home": { "type": ["string", "null"] },
+        "node": { "type": "string" }
+      }
+    },
+    "script": { "type": ["string", "null"] },
+    "archive": { "type": ["object", "null"] },
+    "backup": {
+      "type": "object",
+      "required": ["state"],
+      "properties": {
+        "state": { "enum": ["off", "enabled", "error"] },
+        "mode": { "enum": ["counts", "summary"] },
+        "dir": { "type": "string" },
+        "error": { "type": "string" }
+      }
+    },
+    "harnesses": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["found", "sessions"],
+        "properties": {
+          "found": { "type": "boolean" },
+          "sessions": { "type": "integer", "minimum": 0 },
+          "ms": { "type": "number" },
+          "error": { "type": "string" }
+        }
+      }
+    },
+    "truncated": { "type": "boolean" },
+    "daily": {
+      "type": "object",
+      "description": "Tokens per local day (YYYY-MM-DD), per harness, for the last 30 days.",
+      "additionalProperties": { "type": "object", "additionalProperties": { "type": "number" } }
+    },
+    "sessions": { "type": "array", "items": { "$ref": "session.schema.json" } }
+  }
+}

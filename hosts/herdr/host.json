@@ -1,0 +1,10 @@
+{
+  "$schema": "../../core/schema/host.schema.json",
+  "id": "herdr",
+  "name": "Herdr desktop",
+  "description": "Layouts, mods and themes that run inside Herdr's own window.",
+  "adapter": "adapter.mjs",
+  "order": 10,
+  "platforms": ["darwin", "linux", "win32"],
+  "surfaces": ["in-app"]
+}
