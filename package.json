@@ -1,0 +1,9 @@
+{
+  "name": "flightdeck",
+  "private": true,
+  "description": "Which coding agents need you, and where you left off. No dependencies and no build step.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.5" },
+  "bin": { "flightdeck": "bin/flightdeck" }
+}

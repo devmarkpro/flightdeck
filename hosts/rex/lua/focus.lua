@@ -5,6 +5,10 @@
 -- app performs only with Remote Control on; without it, the pane is still
 -- focused for the next time the session is opened, and the result says so.
 
+-- A script can only call methods on the session it runs in until it attaches
+-- to the whole server; without this it sees one session's agents.
+rex.call("session.attach_all", { event_scope = "session" })
+
 local session_id = rex.args.session_id
 local block_id = rex.args.block_id
 if type(session_id) ~= "string" or type(block_id) ~= "string" then
