@@ -176,7 +176,7 @@ function machineGlyph(info) {
 export default class AgentSessions extends View {
   init(_props, cx) {
     this.overlay = props()?.overlay ?? null;
-    // Orbit keeps a short copy under its agents, next to any full one.
+    // Orbit and Flightdeck keep a short copy on screen, next to any full one.
     this.dock = props()?.part === "dock";
     this.hoveredRow = null;
     this.height = null;
@@ -602,7 +602,7 @@ export default class AgentSessions extends View {
     return map;
   }
 
-  // ------------------------------------------------------------ Orbit's dock
+  // ------------------------------------------------------------ the short list
 
   // Only sessions whose agent is still listed: telemetry can outlive the terminal.
   runningSessions() {

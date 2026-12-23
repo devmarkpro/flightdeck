@@ -134,7 +134,7 @@
     "telemetry_bar": {
       "kind": "switch",
       "label": "Telemetry bar",
-      "description": "Show Work Hours, Hindsight health, and quick layout controls along the bottom.",
+      "description": "Show Work Hours, Hindsight health, Look and the view menu along the bottom.",
       "default": true,
       "set": {
         "off": {

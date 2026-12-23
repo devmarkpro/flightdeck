@@ -28,7 +28,7 @@
       "words": "sessions history resume fork tokens popup overlay"
     },
     {
-      "title": "Orbit: Sessions in All Folders or This Space",
+      "title": "Sessions List: All Folders or This Space",
       "command": "agent-sessions.scope",
       "words": "sessions scope filter this space all here dock"
     },

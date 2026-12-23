@@ -343,7 +343,7 @@
     "telemetry_bar": {
       "kind": "switch",
       "label": "Telemetry bar",
-      "description": "Show Work Hours, memory health, and quick layout controls along the bottom. The agent cards take their live details from it too.",
+      "description": "Show Work Hours, memory health, Look and the view menu along the bottom. The agent cards take their live details from it too.",
       "default": true,
       "set": {
         "off": {

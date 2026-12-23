@@ -10,7 +10,6 @@ import {
   home,
   knownAgents,
   layoutOptions,
-  layouts,
   nextCommand,
   openOverlay,
   panes,
@@ -25,13 +24,13 @@ import {
   spaces,
   terminals,
   theme,
-  themes,
   watchFolder,
   window as win,
 } from "herdr";
 
 import { providerConfig, providerResult } from "./provider.js";
 import { flightBar } from "./flight-bar.js";
+import { openLook, viewControls, viewMenu } from "./views.js";
 
 const AW_URL = "http://127.0.0.1:5600";
 const DEFAULT_HS_API = "http://127.0.0.1:8888";
@@ -67,25 +66,6 @@ const THEME_LABELS = {
 
 // A theme without a short label above shows its file name as words:
 // "buoy-at-dusk" reads "Buoy at Dusk".
-function themeLabel(name) {
-  if (THEME_LABELS[name]) return THEME_LABELS[name];
-  const minor = new Set(["a", "an", "and", "at", "by", "in", "of", "on", "the"]);
-  return String(name)
-    .split(/[-_]+/)
-    .filter(Boolean)
-    .map((w, i) => (i > 0 && minor.has(w) ? w : w[0].toUpperCase() + w.slice(1)))
-    .join(" ");
-}
-
-const LAYOUT_SPECS = [
-  { id: "flightdeck", label: "Flight" },
-  { id: "studio", label: "Studio" },
-  { id: "orbit", label: "Orbit" },
-  { id: "board", label: "Board" },
-  { id: "zen", label: "Zen" },
-  { id: "main", label: "Classic" },
-];
-
 const CODEX_PS_SCRIPT = [
   "$root = if ($env:CODEX_HOME) { Join-Path $env:CODEX_HOME 'sessions' } else { Join-Path $env:USERPROFILE '.codex\\sessions' }",
   "if (-not (Test-Path $root)) { '[]'; exit 0 }",
@@ -638,7 +618,7 @@ export default class DevPulse extends View {
     this.refreshInFlight = false;
     this.resolvingKey = null;
 
-    if (checking() || this.popup) return;
+    if (checking() || this.popup || this.header) return;
 
     this.refresh(cx);
     cx.timer.every(TELEMETRY_REFRESH_MS, (cx) => {
@@ -665,17 +645,12 @@ export default class DevPulse extends View {
           this.openGitPopup();
           cx.notify();
         } else if (cmd === "look") {
-          this.openLook();
+          openLook();
         } else if (cmd === "next-blocked") {
           this.focusStatus("blocked");
         }
       }
     });
-  }
-
-  // The panel lives with the dock's other dialogs.
-  openLook() {
-    openOverlay({ mod: "agent-dock", kind: "dialog", width: 600, height: 640, props: { part: "look" } });
   }
 
   toggleLimits() {
@@ -2227,20 +2202,6 @@ export default class DevPulse extends View {
     run("agent.focus", { terminal: target.address });
   }
 
-  // Steps through every theme Herdr has that matches the current one's
-  // lightness, in Herdr's own order, so a theme file added to themes/ joins
-  // the cycle without a change here. A theme named like a layout belongs to
-  // that layout alone, as in Herdr's own picker, so it stays out.
-  cycleTheme() {
-    const all = themes();
-    const ownedByLayout = new Set(layouts());
-    const current = String(settings()?.theme ?? "");
-    const light = all.find((x) => x.name === current)?.light ?? false;
-    const cycle = all.filter((x) => x.light === light && !ownedByLayout.has(x.name)).map((x) => x.name);
-    if (!cycle.length) return;
-    run("app.theme", { name: cycle[(cycle.indexOf(current) + 1) % cycle.length] });
-  }
-
   renderWorkHoursPopup(t) {
     const aw = props()?.aw ?? readCached("dev-pulse.aw", this.aw);
     const goalSec = (aw.goalHours || GOAL_HOURS) * 3600;
@@ -3556,9 +3517,61 @@ export default class DevPulse extends View {
     );
   }
 
+  // Board and Zen have no tab bar, so this row holds what one would: where you are, room to
+  // drag the window, and its buttons.
+  renderHeader(t) {
+    const activeSpace = spaces().find((s) => s.active);
+    return h_flex()
+      .size_full()
+      .px(12)
+      .items_center()
+      .justify_between()
+      .bg(t.chrome)
+      .border_b(1)
+      .border_color(t.border)
+      .text_size(11.5)
+      .child(
+        own(
+          h_flex()
+            .id("dp-palette")
+            .h(24)
+            .px(8)
+            .gap(6)
+            .items_center()
+            .rounded(6)
+            .bg(t.hover)
+            .text_color(t.muted)
+            .cursor_pointer()
+            .hover((s) => s.bg(t.selected).text_color(t.foreground))
+            .tooltip("Command Palette (Ctrl+Shift+P)")
+            .on_click(() => run("app.palette"))
+            .child(div().font_semibold().text_color(t.accent).child("Herdr"))
+            .when(Boolean(activeSpace), (sEl) =>
+              sEl
+                .child(div().text_color(t.dim).child("/"))
+                .child(
+                  div()
+                    .max_w(160)
+                    .truncate()
+                    .text_color(t.foreground)
+                    .child(
+                      activeSpace.machine
+                        ? `${activeSpace.machine}:${activeSpace.name}`
+                        : activeSpace.name,
+                    ),
+                )
+                .when(Boolean(activeSpace.branch), (bEl) =>
+                  bEl.child(div().max_w(110).truncate().text_color(t.dim).child(activeSpace.branch)),
+                ),
+            ),
+        ),
+      )
+      .when(Boolean(this.windowControls(t)), (el) => el.child(this.windowControls(t)));
+  }
+
   windowControls(t) {
     const w = win();
-    if (!this.header || !w?.buttons || w.platform === "macos") return null;
+    if (!w?.buttons || w.platform === "macos") return null;
     const btn = (id, iconName, cmd, danger = false) =>
       own(
         h_flex()
@@ -3594,6 +3607,8 @@ export default class DevPulse extends View {
     if (this.popup === "memory") return this.renderMemoryPopup(t);
     if (this.popup === "telemetry") return this.renderTelemetryPopup(t);
     if (this.popup === "git") return this.renderGitPopup(t);
+    if (this.popup === "views") return viewMenu(t);
+    if (this.header) return this.renderHeader(t);
 
     const allAgents = agents();
     const blocked = allAgents.filter((a) => a.status === "blocked").length;
@@ -3607,13 +3622,9 @@ export default class DevPulse extends View {
       setWindowTitle(blocked > 0 ? `(${blocked} waiting) Herdr` : null);
     }
 
-    const activeSpace = spaces().find((s) => s.active);
     const activeLayout = String(shared("layout") ?? "main");
     // Orbit's agent dock already counts agents by status, so the bar leaves that to it.
     const showStatusPills = activeLayout !== "orbit";
-    const installedLayouts = new Set(layouts());
-    const currentTheme = String(settings()?.theme ?? "ayu-dark");
-    const currentThemeLabel = themeLabel(currentTheme);
 
     const showWorkHours = this.shouldShowWorkHours();
     const showHindsight = this.shouldShowHindsight();
@@ -3644,56 +3655,19 @@ export default class DevPulse extends View {
     return h_flex()
       .id("dev-pulse-bar")
       .size_full()
-      .px(12)
+      .pl(12)
+      .pr(8)
       .items_center()
       .justify_between()
       .when((layoutOptions().backdrop ?? "off") === "off", (el) => el.bg(t.chrome))
-      .when(!this.header, (el) => el.border_t(1).border_color(t.border))
-      .when(this.header, (el) => el.border_b(1).border_color(t.border))
+      .border_t(1)
+      .border_color(t.border)
       .text_size(11.5)
       .child(
         h_flex()
           .gap(8)
           .items_center()
           .min_w(0)
-          .when(this.header, (el) =>
-            el.child(
-              own(
-                h_flex()
-                  .id("dp-palette")
-                  .h(24)
-                  .px(8)
-                  .gap(6)
-                  .items_center()
-                  .rounded(6)
-                  .bg(t.hover)
-                  .text_color(t.muted)
-                  .cursor_pointer()
-                  .hover((s) => s.bg(t.selected).text_color(t.foreground))
-                  .tooltip("Command Palette (Ctrl+Shift+P)")
-                  .on_click(() => run("app.palette"))
-                  .child(div().font_semibold().text_color(t.accent).child("Herdr"))
-                  .when(Boolean(activeSpace), (sEl) =>
-                    sEl
-                      .child(div().text_color(t.dim).child("/"))
-                      .child(
-                        div()
-                          .max_w(160)
-                          .truncate()
-                          .text_color(t.foreground)
-                          .child(
-                            activeSpace.machine
-                              ? `${activeSpace.machine}:${activeSpace.name}`
-                              : activeSpace.name,
-                          ),
-                      )
-                      .when(Boolean(activeSpace.branch), (bEl) =>
-                        bEl.child(div().max_w(110).truncate().text_color(t.dim).child(activeSpace.branch)),
-                      ),
-                  ),
-              ),
-            ),
-          )
           .when(showStatusPills && blocked > 0, (el) =>
             el.child(
               own(
@@ -3903,78 +3877,7 @@ export default class DevPulse extends View {
               .child(svg("mods/agent-sessions/history.svg").size(12).text_color(t.dim))
               .child("Sessions"),
           )
-          .child(
-            own(
-              h_flex()
-                .id("dp-theme")
-                .h(22)
-                .px(7)
-                .gap(5)
-                .items_center()
-                .rounded(6)
-                .text_color(t.muted)
-                .cursor_pointer()
-                .hover((s) => s.bg(t.hover).text_color(t.foreground))
-                .tooltip("Cycle themes for this appearance")
-                .on_click(() => this.cycleTheme())
-                .child(svg("mods/dev-pulse/palette.svg").size(12).text_color(t.accent))
-                .child(currentThemeLabel),
-            ),
-          )
-          .child(
-            own(
-              h_flex()
-                .id("dp-look")
-                .size(22)
-                .flex_none()
-                .items_center()
-                .justify_center()
-                .rounded(6)
-                .text_color(t.muted)
-                .cursor_pointer()
-                .hover((s) => s.bg(t.hover).text_color(t.foreground))
-                .tooltip("Look: themes and layout options")
-                .accessibility_label("Look: themes and layout options")
-                .on_click(() => this.openLook())
-                .child(svg("mods/dev-pulse/sliders.svg").size(12)),
-            ),
-          )
-          .child(
-            h_flex()
-              .h(22)
-              .p(2)
-              .gap(2)
-              .items_center()
-              .rounded(6)
-              .bg(t.surface)
-              .border(1)
-              .border_color(t.border)
-              .children(
-                LAYOUT_SPECS.filter((l) => installedLayouts.size === 0 || installedLayouts.has(l.id)).map(
-                  (l) => {
-                    const active = activeLayout === l.id;
-                    return own(
-                      h_flex()
-                        .id(`dp-ly-${l.id}`)
-                        .h(16)
-                        .px(7)
-                        .items_center()
-                        .rounded(4)
-                        .when(active, (pEl) => pEl.bg(t.selected).text_color(t.foreground).font_medium())
-                        .when(!active, (pEl) =>
-                          pEl
-                            .text_color(t.dim)
-                            .hover((s) => s.bg(t.hover).text_color(t.foreground)),
-                        )
-                        .cursor_pointer()
-                        .on_click(() => run("layout.switch", { name: l.id }))
-                        .child(div().text_size(11).child(l.label)),
-                    );
-                  },
-                ),
-              ),
-          )
-          .when(Boolean(this.windowControls(t)), (el) => el.child(this.windowControls(t))),
+          .child(viewControls(t)),
       );
   }
 }

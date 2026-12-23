@@ -44,6 +44,161 @@
         }
       }
     },
+    "sessions": {
+      "kind": "choice",
+      "label": "Sessions",
+      "description": "List recent sessions in the sidebar next to Inbox and Spaces, or in a panel on the right.",
+      "default": "tab",
+      "choices": [
+        {
+          "value": "tab",
+          "label": "Sidebar tab"
+        },
+        {
+          "value": "panel",
+          "label": "Right panel"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ],
+      "set": {
+        "panel": {
+          "flight-sessions": {
+            "hidden": false
+          }
+        }
+      }
+    },
+    "backdrop": {
+      "kind": "choice",
+      "label": "Backdrop",
+      "description": "Artwork behind the panes and side panels. Terminals keep their solid background.",
+      "default": "off",
+      "choices": [
+        {
+          "value": "off",
+          "label": "Off"
+        },
+        {
+          "value": "glow",
+          "label": "Glow"
+        },
+        {
+          "value": "contours",
+          "label": "Contours"
+        },
+        {
+          "value": "coast",
+          "label": "Coast"
+        }
+      ],
+      "set": {
+        "glow": {
+          "root": {
+            "background": {
+              "gradient": [
+                "chrome",
+                "selected"
+              ],
+              "angle": 155
+            }
+          },
+          "sheet": {
+            "background": null,
+            "corners": null
+          },
+          "main": {
+            "background": null,
+            "content": {
+              "pane": {
+                "corners": null,
+                "radius": 11
+              }
+            }
+          },
+          "panel": {
+            "corners": null,
+            "radius": 11
+          },
+          "flight-sessions": {
+            "corners": null,
+            "radius": 11
+          }
+        },
+        "contours": {
+          "root": {
+            "background": {
+              "image": "mods/agent-dock/art/contours.svg",
+              "fit": "cover"
+            }
+          },
+          "sheet": {
+            "background": null,
+            "corners": null
+          },
+          "main": {
+            "background": null,
+            "content": {
+              "pane": {
+                "corners": null,
+                "radius": 11
+              }
+            }
+          },
+          "panel": {
+            "corners": null,
+            "radius": 11
+          },
+          "flight-sessions": {
+            "corners": null,
+            "radius": 11
+          }
+        },
+        "coast": {
+          "root": {
+            "background": {
+              "image": "mods/agent-dock/art/coast.svg",
+              "fit": "cover"
+            }
+          },
+          "sheet": {
+            "background": null,
+            "corners": null
+          },
+          "main": {
+            "background": null,
+            "content": {
+              "pane": {
+                "corners": null,
+                "radius": 11
+              }
+            }
+          },
+          "panel": {
+            "corners": null,
+            "radius": 11
+          },
+          "flight-sessions": {
+            "corners": null,
+            "radius": 11
+          }
+        }
+      }
+    },
+    "illustrations": {
+      "kind": "switch",
+      "label": "Illustrations",
+      "description": "Show a small drawing where the inbox or sessions list is empty.",
+      "default": false
+    },
+    "status_glow": {
+      "kind": "switch",
+      "label": "Status glow",
+      "description": "Pulse the cards of agents that need you, and light up a card once when its agent finishes.",
+      "default": false
+    },
     "hindsight": {
       "kind": "choice",
       "label": "Memory status",
@@ -243,6 +398,17 @@
                   "part": "spaces"
                 }
               }
+            },
+            {
+              "id": "sessions",
+              "type": "block",
+              "content": {
+                "mod": "agent-sessions",
+                "props": {
+                  "part": "dock",
+                  "place": "tab"
+                }
+              }
             }
           ]
         },
@@ -395,6 +561,39 @@
                           }
                         }
                       ]
+                    }
+                  ]
+                },
+                {
+                  "id": "flight-sessions",
+                  "type": "column",
+                  "hidden": true,
+                  "size": {
+                    "px": 300
+                  },
+                  "min": 240,
+                  "max": 520,
+                  "background": "background",
+                  "corners": {
+                    "radii": [
+                      11,
+                      11,
+                      11,
+                      11
+                    ],
+                    "outside": "chrome"
+                  },
+                  "children": [
+                    {
+                      "id": "sessions-list",
+                      "type": "block",
+                      "content": {
+                        "mod": "agent-sessions",
+                        "props": {
+                          "part": "dock",
+                          "place": "panel"
+                        }
+                      }
                     }
                   ]
                 }

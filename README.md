@@ -73,24 +73,27 @@ An existing file with the same name stops installation before it creates any lin
 1. Open the command palette, run **Switch to Flightdeck** and select **Start here**.
    Restart the desktop if it hasn't picked up the new links yet.
 2. Open an agent from the **+** menu.
-   **Inbox** shows reported activity, and **Spaces** brings back the usual project list.
+   **Inbox** shows reported activity, **Spaces** brings back the usual project list and **Sessions** lists recent sessions.
 3. Choose **Waiting** to move through requests that need you, starting with the oldest known wait.
    If nobody is waiting, **Review** takes you to an unseen completion.
    Neither action answers a prompt.
-4. Click **Sessions** to search by title, prompt, project, model or ID.
+4. Click **Search sessions** to search by title, prompt, project, model or ID.
    Select a row to see the actions the harness supports.
    **Filters** includes grouping and machine selection, and **Stats** shows the charts.
 
 Use **Commands** to search for Flightdeck, Sessions, Git or Markdown.
+Every view has the same two controls at the right end of its bottom bar: **Look** for themes and options, and a menu that switches views.
 For a quieter view, fold the sidebar or switch to Zen.
 Orbit keeps agents on the right with recent sessions below them, Board groups work by status and Studio keeps the traditional workspace.
 In Orbit, **All** and **Here** filter each list; for sessions, **Here** means this space's folders.
 Click **Agents** or **Sessions** to minimize that list to its title bar, or drag the line between them.
 Select a session to open its details, or hover it for **Resume**. A running session goes to its terminal.
 Turn the sessions list off in **Look** if you only want agents.
-Orbit also has optional artwork in **Look**, all off to start with: **Backdrop** (Glow, Contours or Coast) behind the panes, **Illustrations** in empty lists and **Status glow** on the agent cards.
+In Flightdeck, **Look > Sessions** moves the sessions list from its sidebar tab to a panel on the right, or hides it.
+Flightdeck and Orbit also have optional artwork in **Look**, all off to start with: **Backdrop** (Glow, Contours or Coast) behind the panes, **Illustrations** in empty lists and **Status glow** on the agent cards.
 The artwork follows light and dark themes, and terminals keep their solid background.
-Switch back to Herdr's own layout whenever you want: run **Layout: Herdr** from the command palette.
+Switch back to Herdr's own layout whenever you want: choose **Classic** in the view menu.
+Herdr's layout doesn't have the menu, so to return, run **Switch to Flightdeck** from the command palette.
 To uninstall, switch layouts first and remove only the links pointing into this checkout, including the indexer link.
 Your sessions, settings and backup folder stay where they are.
 
@@ -105,7 +108,7 @@ The layout and command names stay `flightdeck` so shortcuts continue to work.
 
 [![The six sidebar presets and live preview](images/personalize.png)](images/personalize.png)
 
-Flightdeck has its own **Look** panel: use **Look** or the sliders button in the bottom bar, or run **Flightdeck: Look** from the command palette.
+Flightdeck has its own **Look** panel: use **Look** in the bottom bar, or run **Flightdeck: Look** from the command palette.
 There you can also choose the theme, card density, inbox scope, motion, helper visibility, pane headers, memory indicator, quotas, work hours and GitHub checks.
 Choosing this space still shows waiting agents from other spaces.
 Herdr's **Settings > Look** has the same options, but with several layouts and themes installed it can stop with "This view could not be re-rendered".

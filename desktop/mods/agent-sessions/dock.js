@@ -1,8 +1,8 @@
-// The short sessions list under Orbit's agents. The view in main.js owns the data and the
+// The short sessions list: under Orbit's agents, or in Flightdeck's sidebar or right panel. The view in main.js owns the data and the
 // actions; this only draws them.
 import { div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { checking, layout, layoutOptions, openOverlay, run, setShared, settings, shared } from "herdr";
+import { checking, layout, layoutOptions, openOverlay, props, run, setShared, settings, shared } from "herdr";
 import { HARNESS, sessionArgs } from "./harnesses.js";
 import { normPath } from "./recent.js";
 
@@ -20,7 +20,9 @@ export const dockScope = () => (shared(SCOPE_KEY) === "space" ? "space" : "all")
 export const setDockScope = (scope) => setShared(SCOPE_KEY, scope);
 
 const zoom = () => Number(settings()?.zoom) || 1;
-const minimized = (view) => view.height != null && view.height / zoom() < BAR_H * 1.5;
+// Only Orbit's list shares its column with another, so only that one has a drawer to close.
+const place = () => props()?.place ?? "dock";
+const minimized = (view) => place() === "dock" && view.height != null && view.height / zoom() < BAR_H * 1.5;
 
 function findNode(node, id) {
   if (node?.id === id) return node;
@@ -33,6 +35,7 @@ function findNode(node, id) {
 
 // Minimized, the sessions are just their title bar and the agents above take the height.
 export function toggleSessions(view) {
+  if (place() !== "dock") return;
   if (minimized(view)) {
     run("layout.resize", { id: NODE, weight: Number(shared(WEIGHT_KEY)) || DEFAULT_WEIGHT });
     return;
@@ -111,6 +114,13 @@ function openButton(t, size) {
 
 function header(view, t, count) {
   const closed = minimized(view);
+  const title = div().font_medium().text_color(t.foreground).child(place() === "tab" ? "Recent" : "Sessions");
+  const total = div().text_color(t.dim).child(String(count));
+  if (place() !== "dock") {
+    return h_flex().flex_none().h(BAR_H).pl(16).pr(10).gap(6).items_center().text_size(13)
+      .child(title).when(count > 0, (el) => el.child(total))
+      .child(div().flex_1()).child(openButton(t, 24)).child(scopeToggle(t));
+  }
   return h_flex()
     .flex_none()
     .h(BAR_H)
@@ -133,8 +143,8 @@ function header(view, t, count) {
           cx.stop_propagation();
           toggleSessions(view);
         })
-        .child(div().font_medium().text_color(t.foreground).child("Sessions"))
-        .when(count > 0, (el) => el.child(div().text_color(t.dim).child(String(count))))
+        .child(title)
+        .when(count > 0, (el) => el.child(total))
         .child(svg(`mods/agent-dock/chevron-${closed ? "right" : "down"}.svg`).size(12).text_color(t.dim)),
     )
     .child(div().flex_1())
@@ -298,7 +308,8 @@ export function sessionsDock(view, t, labels) {
     .size_full()
     .min_h(0)
     .overflow_hidden()
-    .bg((layoutOptions().backdrop ?? "off") === "off" ? t.chrome : `${t.chrome.slice(0, 7)}a6`)
+    // The panel's node paints its own rounded background; a fill here would square its corners.
+    .when(place() !== "panel", (el) => el.bg((layoutOptions().backdrop ?? "off") === "off" ? t.chrome : `${t.chrome.slice(0, 7)}a6`))
     .text_color(t.foreground)
     .on_size_change(({ width, height }, cx) => {
       view.width = width;

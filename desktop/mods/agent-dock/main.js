@@ -805,7 +805,9 @@ export default class AgentDock extends View {
 
     const inbox = flight();
     const glow = layoutOptions().status_glow === true ? this.glow(t, a) : null;
-    const borderColor = blocked ? t.blocked : isFocused ? t.accent : inbox ? t.chrome : t.border;
+    // An ordinary inbox row blends into the sidebar, so over a backdrop it has no fill of its own.
+    const plain = hasBackdrop() ? withAlpha(t.chrome, "00") : t.chrome;
+    const borderColor = blocked ? t.blocked : isFocused ? t.accent : inbox ? plain : t.border;
     return v_flex()
       .id(`dock-card-${a.address}`)
       .flex_none()
@@ -813,7 +815,7 @@ export default class AgentDock extends View {
       .py(8)
       .gap(compact ? 3 : 4)
       .rounded(9)
-      .bg(inbox ? (isFocused ? t.selected : blocked ? t.surface : t.chrome) : t.background)
+      .bg(inbox ? (isFocused ? t.selected : blocked ? t.surface : plain) : t.background)
       .border(1)
       .accessibility_label(`${title}, ${a.status}, ${where}`)
       .when(blocked, (el) => el.border_l(3))
@@ -1067,9 +1069,13 @@ export default class AgentDock extends View {
     if (this.part === "personalize") return personalize(t, this.editor);
     if (this.part === "look") return lookPanel(t, this.look);
     if (this.part === "guide") return quickStart(t);
-    if (this.part === "nav") return navigation(t, isRail(), expandSidebar);
-    if (this.part === "tools") return tools(t, isRail());
-    const parts = { head: () => this.head(t), foot: () => this.foot(t), "expand-left": () => this.expandLeft(t) };
+    const parts = {
+      nav: () => navigation(t, isRail(), expandSidebar),
+      tools: () => tools(t, isRail()),
+      head: () => this.head(t),
+      foot: () => this.foot(t),
+      "expand-left": () => this.expandLeft(t),
+    };
     const body = (parts[this.part] ?? (() => this.list(t, cx)))();
     return div().size_full().bg(hasBackdrop() ? withAlpha(t.chrome, "a6") : t.chrome).child(body);
   }

@@ -33,7 +33,7 @@
   "resizable": false,
   "children": [
     {
-      "id": "pulse",
+      "id": "topbar",
       "type": "block",
       "size": { "px": 38 },
       "window_drag": true,
@@ -114,6 +114,12 @@
           ]
         }
       ]
+    },
+    {
+      "id": "pulse",
+      "type": "block",
+      "size": { "px": 32 },
+      "content": { "mod": "dev-pulse" }
     }
   ]
 }

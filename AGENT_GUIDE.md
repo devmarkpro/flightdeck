@@ -35,7 +35,7 @@ Resolve links from the repository root and read only the section needed for the 
   Run `node sessions.mjs --status` to check backup state without indexing.
   Summarize paths with `~` and keep session content out of chat.
 - In a running desktop, note the current layout with `herdr-app status`.
-  If the user wants to switch, run `herdr-app do layout.switch --name flightdeck` or use **Settings > Look > Flightdeck**.
+  If the user wants to switch, run `herdr-app do layout.switch --name flightdeck` or run **Switch to Flightdeck** from the command palette.
   Check `herdr-app status` again for `layout: flightdeck` and any errors.
   If the window isn't available, report the links as installed and activation as unverified.
   For a mod error, check its directory, for example `herdr-app check desktop/mods/agent-dock`.

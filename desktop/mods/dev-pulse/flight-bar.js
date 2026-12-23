@@ -1,6 +1,7 @@
 import { div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { run } from "herdr";
+import { layoutOptions, run } from "herdr";
+import { viewControls } from "./views.js";
 
 // Measure the work column, not the screen. A split view or an expanded
 // sidebar can leave a wide monitor with a very small command strip.
@@ -16,7 +17,8 @@ export function flightBar(t, view, { telemetry, memory, showMemory, bank, hours,
   const git = view.git;
   const changes = git.staged + git.unstaged + git.untracked;
   const memoryLabel = [name, provider ? memory?.label : bank].filter(Boolean).join(" · ");
-  return h_flex().id("flight-bar").size_full().overflow_hidden().items_center().px(8).gap(4).bg(t.chrome).text_size(12)
+  return h_flex().id("flight-bar").size_full().overflow_hidden().items_center().px(8).gap(4).text_size(12)
+    .when((layoutOptions().backdrop ?? "off") === "off", (el) => el.bg(t.chrome))
     .on_size_change(({ width }, cx) => { view.width = width; cx.notify(); })
     .child(control("commands", "console", width > 640 ? "Commands" : "", "Search commands", () => run("app.palette"), t.accent))
     .when(git.isRepo && width > 270, (el) => el.child(control("branch", "git-branch",
@@ -29,5 +31,5 @@ export function flightBar(t, view, { telemetry, memory, showMemory, bank, hours,
       memory?.tooltip || memoryLabel, () => provider ? view.openMemoryPopup() : view.openHindsightPopup(),
       provider ? view.memoryTone(t, memory) : view.hs.online ? t.done : t.dim)))
     .when(width > 240, (el) => el.child(control("docs", "book", width > 750 ? "Docs" : "", "Preview Markdown", () => run("mod.open", { name: "md-preview" }))))
-    .child(control("theme", "palette", width > 360 ? "Look" : "", "Theme and layout settings", () => view.openLook()));
+    .child(viewControls(t, width <= 440));
 }

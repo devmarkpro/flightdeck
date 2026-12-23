@@ -1,4 +1,4 @@
-// Pure logic for the short list in Orbit's dock: no Herdr or GPUI imports, so node can test it.
+// Pure logic for the short sessions list: no Herdr or GPUI imports, so node can test it.
 
 export function normPath(p) {
   return String(p ?? "").replace(/\\/g, "/").replace(/\/+$/, "");

@@ -279,20 +279,53 @@ test("draft mode never masquerades as the saved backup and searchable text requi
   assert.equal(backupView(null, "/other", "summary", true).active, "Off");
 });
 
-test("Orbit's extra visuals start off, and every backdrop has its artwork", () => {
-  const { options } = JSON.parse(fs.readFileSync(path.join(root, "desktop/layouts/orbit.json"), "utf8"));
-  assert.equal(options.illustrations.default, false);
-  assert.equal(options.status_glow.default, false);
-  const { backdrop } = options;
-  assert.equal(backdrop.default, "off");
-  assert.equal(backdrop.set.off, undefined);
-  // Later options win, so the backdrop has to come after the gaps to clear their solid fill.
-  const order = Object.keys(options);
-  assert.ok(order.indexOf("backdrop") > order.indexOf("pane_gaps"));
-  for (const { value } of backdrop.choices.filter((c) => c.value !== "off")) {
-    const paint = backdrop.set[value].root.background;
-    assert.ok(paint.gradient || fs.existsSync(path.join(root, "desktop", paint.image)), value);
+const readLayout = (name) => JSON.parse(fs.readFileSync(path.join(root, `desktop/layouts/${name}.json`), "utf8"));
+const nodesOf = (node) => [node, ...(node.children ?? []).flatMap(nodesOf)];
+
+test("extra visuals start off, and every backdrop has its artwork and real nodes to paint", () => {
+  for (const name of ["orbit", "flightdeck"]) {
+    const layout = readLayout(name);
+    const { options } = layout;
+    assert.equal(options.illustrations.default, false);
+    assert.equal(options.status_glow.default, false);
+    const { backdrop } = options;
+    assert.equal(backdrop.default, "off");
+    assert.equal(backdrop.set.off, undefined);
+    // Later options win, so the backdrop has to come after the gaps to clear their solid fill.
+    const order = Object.keys(options);
+    assert.ok(order.indexOf("backdrop") > order.indexOf("pane_gaps"));
+    const ids = new Set(nodesOf(layout).map((n) => n.id));
+    for (const { value } of backdrop.choices.filter((c) => c.value !== "off")) {
+      const paint = backdrop.set[value].root.background;
+      assert.ok(paint.gradient || fs.existsSync(path.join(root, "desktop", paint.image)), value);
+      for (const id of Object.keys(backdrop.set[value])) assert.ok(ids.has(id), `${name} ${value} ${id}`);
+    }
   }
+});
+
+test("every view keeps Look and the view menu in a bar at the bottom", () => {
+  for (const file of fs.readdirSync(path.join(root, "desktop/layouts"))) {
+    const layout = readLayout(path.basename(file, ".json"));
+    const nodes = nodesOf(layout);
+    assert.equal(new Set(nodes.map((n) => n.id)).size, nodes.length, `${file} ids`);
+    const column = nodes.find((n) => n.children?.some((c) => c.id === "pulse"));
+    assert.equal(column.type, "column", file);
+    const bar = column.children.at(-1);
+    assert.equal(bar.id, "pulse", file);
+    assert.equal(bar.content.mod, "dev-pulse", file);
+    assert.ok(!bar.content.props?.header && !bar.hidden, file);
+  }
+});
+
+test("Flightdeck shows sessions as a tab, a right panel or not at all", () => {
+  const layout = readLayout("flightdeck");
+  const { sessions } = layout.options;
+  assert.deepEqual([sessions.default, ...sessions.choices.map((c) => c.value)], ["tab", "tab", "panel", "hide"]);
+  const by = new Map(nodesOf(layout).map((n) => [n.id, n]));
+  assert.ok(by.get("flight-views").children.some((c) => c.id === "sessions" && c.content.props.place === "tab"));
+  assert.equal(by.get("flight-sessions").hidden, true);
+  assert.equal(by.get("sessions-list").content.props.place, "panel");
+  assert.deepEqual(sessions.set, { panel: { "flight-sessions": { hidden: false } } });
 });
 
 test("Look offers every option of every layout, with its saved or default value", () => {

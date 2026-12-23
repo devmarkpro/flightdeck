@@ -26,12 +26,16 @@ export function navigation(t, rail, expand) {
   const active = findNode(layout(), "flight-views")?.active ?? "inbox";
   const hint = waiting ? `${waiting} waiting` : target ? `Review ${count}` : "Quick start";
   const color = waiting ? t.blocked : t.accent;
+  const views = layoutOptions().sessions === "tab" ? ["inbox", "spaces", "sessions"] : ["inbox", "spaces"];
+  // The tab can go away while it is the one shown.
+  if (active === "sessions" && !views.includes(active)) switchView("inbox");
   const jump = () => target ? run("agent.focus", { terminal: target }) : guide();
   if (rail) {
-    const other = active === "inbox" ? "spaces" : "inbox";
+    const other = views[(views.indexOf(active) + 1) % views.length];
+    const glyph = { inbox: plane, spaces: "mods/agent-dock/dock.svg", sessions: history }[other];
     return v_flex().size_full().items_center().gap(4)
       .child(action(t, "expand", "Expand sidebar", expand).child(svg("mods/agent-dock/chevron-right.svg").size(16)))
-      .child(action(t, "switch", `Show ${other}`, () => switchView(other)).child(svg(other === "spaces" ? "mods/agent-dock/dock.svg" : "mods/agent-dock/flight.svg").size(16)))
+      .child(action(t, "switch", `Show ${other}`, () => switchView(other)).child(svg(glyph).size(16)))
       .child(action(t, "jump", hint, jump).text_color(color).child(target ? `${waiting ? "!" : "✓"} ${count}` : svg(plane).size(17)));
   }
   const tab = (id, title, count) => action(t, `view-${id}`, `Show ${title}`, () => switchView(id))
@@ -46,14 +50,15 @@ export function navigation(t, rail, expand) {
       .when(Boolean(target), (el) => el.child(action(t, "jump", hint, jump).flex_none().h(34).px(12).bg(color).text_color(t.chrome)
         .child(div().truncate().font_semibold().child(`${hint}  →`)))))
     .child(h_flex().p(3).gap(2).rounded(9).bg(t.surface)
-      .child(tab("inbox", scoped ? "Here + waits" : "Inbox", scoped ? null : list.length)).child(tab("spaces", "Spaces", spaces().length)));
+      .child(tab("inbox", scoped ? "Here + waits" : "Inbox", scoped ? null : list.length)).child(tab("spaces", "Spaces", spaces().length))
+      .when(views.includes("sessions"), (el) => el.child(tab("sessions", "Sessions", null))));
 }
 
 export function tools(t, rail) {
   const visited = shared("flightdeck.guide-seen");
   return h_flex().size_full().px(rail ? 0 : 10).gap(4).justify_center().items_center().border_t(1).border_color(t.border)
     .child(action(t, "history", "Find a session on any machine", sessions).min_w(0)
-      .child(svg(history).size(15)).when(!rail, (el) => el.child("Sessions")))
+      .child(svg(history).size(15)).when(!rail, (el) => el.child("Search sessions")))
     .when(!rail, (el) => el.child(div().flex_1())
       .child(action(t, "guide", "Quick start and settings", guide).min_w(0).text_color(visited ? t.muted : t.accent)
         .child(div().truncate().child(visited ? "Guide" : "Start here  →"))));
@@ -81,6 +86,6 @@ export function quickStart(t) {
       () => onboard ? run("layout.switch", { name: "flightdeck" }) : switchView("inbox")))
     .child(item("02", "Find a session", "Search across machines. Select a result to resume it or copy context from a backup.", sessions))
     .child(item("03", "Make it yours", "Choose Blue Hour or keep your theme. Adjust density, motion, memory and work hours in Look.", look))
-    .child(item("04", "See all commands", "Search for Flightdeck, Sessions, or Git. Switch layouts any time without stopping your agents.", () => run("app.palette")))
+    .child(item("04", "See all commands", "Search for Flightdeck, Sessions, or Git. The menu at the bottom right switches views without stopping your agents.", () => run("app.palette")))
     .child(div().px(12).text_size(11.5).text_color(t.dim).child("Backups are optional. Open Sessions and select Backup to check your folder and sharing mode."));
 }

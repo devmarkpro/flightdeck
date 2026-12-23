@@ -1,6 +1,6 @@
 // Flightdeck's own Look panel. Herdr stops a render that runs past 50 ms, and its Settings page
 // reads every layout file once per theme, so with these layouts installed it can run out of time.
-// Here layouts() is read once, when the panel opens.
+// Here layouts() and themes(), the slow reads, happen once, when the panel opens.
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { appHome, checking, closeOverlay, layout, layoutOptions, layouts, props, readTextFile, run, settings, shared, themes, writeTextFile } from "herdr";
@@ -9,7 +9,7 @@ import { APPEARANCES, optionRows, parseSettings, themeGroups, themeLabel, withAp
 const path = () => `${appHome()}/settings.json`;
 
 export function newLook(cx) {
-  const look = { names: layouts(), appearance: "system", error: "", saving: Promise.resolve() };
+  const look = { names: layouts(), themes: themes(), appearance: "system", error: "", saving: Promise.resolve() };
   if (checking()) return look;
   cx.spawn(async (cx) => {
     try {
@@ -89,7 +89,7 @@ export function lookPanel(t, look) {
   const shown = layout();
   const name = shared("layout");
   const s = settings();
-  const groups = themeGroups(themes(), look.names, name);
+  const groups = themeGroups(look.themes, look.names, name);
   const button = (id, label, click) => h_flex().id(id).h(28).px(10).rounded(7).items_center().text_size(12).text_color(t.muted)
     .cursor_pointer().accessibility_label(label).hover((x) => x.bg(t.hover).text_color(t.foreground)).on_click(click).child(label);
   return v_flex().size_full().bg(t.popover)
