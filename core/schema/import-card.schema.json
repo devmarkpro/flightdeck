@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "import-card.schema.json",
+  "title": "Imported session card",
+  "description": "A session from a harness Flightdeck can't read, written to ~/.local/share/flightdeck/imports/<id>.json (at most 64 KiB). Searchable data only: never a command to run.",
+  "type": "object",
+  "required": ["v", "agent", "id", "updated"],
+  "properties": {
+    "v": { "const": 1 },
+    "agent": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,149}$" },
+    "updated": { "type": "number" },
+    "title": { "type": "string" },
+    "prompt": { "type": "string" },
+    "cwd": { "type": "string" },
+    "turns": { "type": "integer" }
+  }
+}

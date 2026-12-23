@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "host.schema.json",
+  "title": "Host manifest",
+  "description": "hosts/<id>/host.json: what a host is, beside the adapter module that does the work.",
+  "type": "object",
+  "required": ["id", "name", "adapter"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "adapter": { "type": "string", "pattern": "\\.mjs$" },
+    "order": { "type": "integer" },
+    "platforms": { "type": "array", "items": { "enum": ["darwin", "linux", "win32"] } },
+    "surfaces": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

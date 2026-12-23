@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent.schema.json",
+  "title": "Live agent",
+  "description": "One agent running in a host's pane, in the same shape whichever host reports it.",
+  "type": "object",
+  "required": ["v", "id", "host", "state", "location"],
+  "properties": {
+    "v": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*:.+$", "description": "\"<host>:<the host's own pane id>\". Pass it to `flightdeck focus`." },
+    "host": { "type": "string" },
+    "server": { "type": ["string", "null"] },
+    "harness": { "type": ["string", "null"], "description": "A harness id, when the reporting program is one Flightdeck knows." },
+    "app": { "type": ["string", "null"], "description": "The program's own `app` from the Program Status Protocol." },
+    "session_id": { "type": ["string", "null"], "description": "The harness's session id, which matches a row of `flightdeck sessions`." },
+    "state": { "enum": ["idle", "working", "blocked", "done", "error", "unknown"] },
+    "kind": { "enum": ["permission", "question", "auth", null] },
+    "progress": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+    "message": { "type": ["string", "null"] },
+    "title": { "type": ["string", "null"] },
+    "cwd": { "type": ["string", "null"] },
+    "updated_at": { "type": ["number", "null"], "description": "When the state was last reported, in ms since the epoch." },
+    "helpers": { "type": "integer", "minimum": 0, "description": "Sub-records still open, such as helper agents." },
+    "location": {
+      "type": "object",
+      "required": ["focused"],
+      "properties": {
+        "session_id": { "type": ["string", "null"] },
+        "session_label": { "type": ["string", "null"] },
+        "window_id": { "type": ["string", "null"] },
+        "window_label": { "type": ["string", "null"] },
+        "block_id": { "type": ["string", "null"] },
+        "block_label": { "type": ["string", "null"] },
+        "focused": { "type": "boolean" }
+      }
+    },
+    "activity": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "properties": {
+            "tool": { "type": ["string", "null"] },
+            "waiting": { "type": ["string", "null"] },
+            "subagents": { "type": "integer", "minimum": 0 },
+            "compactions": { "type": "integer", "minimum": 0 },
+            "updated_at": { "type": ["number", "null"] }
+          }
+        }
+      ]
+    }
+  }
+}

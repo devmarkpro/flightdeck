@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "harness-catalog.schema.json",
+  "title": "Harness catalog",
+  "description": "What `flightdeck harnesses` prints. Templates are argv lists after the binary: \"{id}\" is the session id, \"{file|id}\" the session file when known, else the id. null means the harness can't do it from its command line.",
+  "type": "object",
+  "required": ["v", "harnesses"],
+  "properties": {
+    "v": { "const": 1 },
+    "harnesses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "short", "color", "bin", "resume", "fork", "apps"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "name": { "type": "string" },
+          "short": { "type": "string" },
+          "color": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+          "tint": { "type": "boolean", "description": "Whether a frontend may recolor its icon to the theme." },
+          "bin": { "type": ["string", "null"] },
+          "resume": { "$ref": "#/$defs/template" },
+          "fork": { "$ref": "#/$defs/template" },
+          "apps": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "template": { "oneOf": [{ "type": "null" }, { "type": "array", "minItems": 1, "items": { "type": "string" } }] }
+  }
+}

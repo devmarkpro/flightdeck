@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "backup-record.schema.json",
+  "title": "Backup record",
+  "description": "machines/<machine id>/<harness>/<session>.json in the shared backup folder. In counts mode only ids, times, counts, tokens and cost; in summary (searchable text) mode also titles, folders and prompt excerpts.",
+  "type": "object",
+  "required": ["v", "machine_id", "harness", "id", "backup_first_at", "backup_at"],
+  "properties": {
+    "v": { "const": 1 },
+    "machine_id": { "type": "string" },
+    "harness": { "type": "string" },
+    "id": { "type": "string" },
+    "backup_first_at": { "type": "number" },
+    "backup_at": { "type": "number" },
+    "gone_at": { "type": ["number", "null"] },
+    "tokens": { "$ref": "session.schema.json#/$defs/tokens" }
+  }
+}

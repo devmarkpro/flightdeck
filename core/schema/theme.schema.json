@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "theme.schema.json",
+  "title": "Flightdeck theme tokens",
+  "description": "One theme, defined once. tools/generate.mjs renders it for every host in `targets`.",
+  "type": "object",
+  "required": ["id", "name", "appearance", "targets", "terminal", "ui"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "name": { "type": "string" },
+    "appearance": { "enum": ["dark", "light"] },
+    "targets": { "type": "array", "items": { "enum": ["herdr", "rex"] } },
+    "terminal": {
+      "type": "object",
+      "required": ["background", "foreground", "selection", "cursor", "ansi"],
+      "properties": {
+        "background": { "$ref": "#/$defs/color" },
+        "foreground": { "$ref": "#/$defs/color" },
+        "selection": { "$ref": "#/$defs/color" },
+        "cursor": { "$ref": "#/$defs/color" },
+        "ansi": { "type": "array", "minItems": 16, "items": { "$ref": "#/$defs/color" } }
+      }
+    },
+    "ui": {
+      "type": "object",
+      "required": ["background", "chrome", "canvas", "surface", "popover", "raised", "hover", "selected", "border", "input", "ring", "foreground", "muted", "dim", "accent", "accent_foreground", "solid", "solid_foreground", "selection", "working", "blocked", "done", "idle", "unknown"],
+      "additionalProperties": { "$ref": "#/$defs/color" }
+    }
+  },
+  "$defs": { "color": { "type": "string", "pattern": "^#[0-9a-f]{6}$" } }
+}

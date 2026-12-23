@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agents.schema.json",
+  "title": "Agents",
+  "description": "What `flightdeck agents` prints, once or (with --follow) once per change.",
+  "type": "object",
+  "required": ["v", "generated_at", "hosts", "agents"],
+  "properties": {
+    "v": { "const": 1 },
+    "generated_at": { "type": "number" },
+    "hosts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "available"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "available": { "type": "boolean" },
+          "reason": { "type": "string" },
+          "error": { "type": "string" },
+          "capabilities": { "type": "object" }
+        }
+      }
+    },
+    "agents": { "type": "array", "items": { "$ref": "agent.schema.json" } }
+  }
+}

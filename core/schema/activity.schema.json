@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "activity.schema.json",
+  "title": "Pane activity",
+  "description": "What core/activity/agent-activity.mjs keeps for one pane: metadata only, never commands, prompts, file contents or replies. Times are seconds since the epoch.",
+  "type": "object",
+  "required": ["v", "agent", "terminal", "ts", "tools", "subagents"],
+  "properties": {
+    "v": { "const": 1 },
+    "agent": { "enum": ["claude", "codex", "antigravity"] },
+    "terminal": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" },
+    "ts": { "type": "integer" },
+    "session_id": { "type": ["string", "null"] },
+    "permission_mode": { "type": ["string", "null"] },
+    "turn_started_at": { "type": ["integer", "null"] },
+    "blocker": { "type": ["object", "null"] },
+    "tools": { "type": "object", "additionalProperties": { "type": "object", "required": ["name", "label"] } },
+    "finished": { "type": "array" },
+    "subagents": { "type": "object" },
+    "compactions": { "type": "integer", "minimum": 0 },
+    "last_error": { "type": ["object", "null"] }
+  }
+}

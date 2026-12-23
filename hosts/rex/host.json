@@ -1,0 +1,10 @@
+{
+  "$schema": "../../core/schema/host.schema.json",
+  "id": "rex",
+  "name": "Rex",
+  "description": "Command palette actions and Flightdeck panels inside Rex.",
+  "adapter": "adapter.mjs",
+  "order": 20,
+  "platforms": ["darwin", "linux", "win32"],
+  "surfaces": ["command-palette"]
+}
