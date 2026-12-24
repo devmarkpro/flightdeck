@@ -13,9 +13,11 @@
 // contents or credentials (OpenCode's database holds account tokens in other
 // tables; only session tables are queried).
 
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { HARNESSES } from "../harnesses/index.mjs";
 import { sessionsCacheDir } from "../paths.mjs";
 import { readArchive, relayDir, runRelay, writeArchive } from "./archive.mjs";
@@ -51,11 +53,15 @@ const MAX_BYTES = Math.max(1, Number(opt("--max-bytes", DEFAULT_MAX_BYTES)) || D
 const PRETTY = args.includes("--pretty");
 const NO_CACHE = args.includes("--no-cache");
 const READ_ARCHIVE = args.includes("--read-archive");
+// For a list that must appear at once, such as a sidebar: local sessions are
+// printed without waiting on the backup folder, which a separate process
+// writes afterwards. Ignored with --read-archive, which needs the folder.
+const BACKUP_LATER = args.includes("--backup-later") && !READ_ARCHIVE;
 
 const HOME = os.homedir();
 const cacheFile = () => path.join(sessionsCacheDir(), "index-cache.json");
 
-const backup = backupSettings();
+const backup = backupSettings({ check: !BACKUP_LATER });
 export function archiveDir() {
   return backup.dir ?? null;
 }
@@ -83,6 +89,24 @@ function saveCache(cache, seen) {
     fs.renameSync(tmp, file);
   } catch {
     // A cache that cannot be written only makes the next run slower.
+  }
+}
+
+// Starts `--archive-only` on its own, so the caller's output never waits on
+// the backup folder. The archive lock keeps two writers from overlapping.
+function backupLater() {
+  try {
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), "--archive-only"], {
+      detached: true,
+      stdio: "ignore",
+      env: process.env,
+      windowsHide: true,
+    });
+    child.on("error", () => {});
+    child.unref();
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -119,7 +143,9 @@ export async function collect() {
   const machine = thisMachine();
   const dir = archiveDir();
   let archive = null;
-  if (dir) {
+  if (dir && BACKUP_LATER) {
+    archive = { dir, relay_dir: relayDir(), write: { later: backupLater() }, read: null };
+  } else if (dir) {
     try {
       fs.mkdirSync(relayDir(), { recursive: true, mode: 0o700 });
     } catch {}

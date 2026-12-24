@@ -159,6 +159,25 @@ export function normalizeSnapshot(snap, { activity = activityDir(), server = "lo
   return agents;
 }
 
+// The Rex session a pane belongs to and the folders its panes are in: what
+// a panel's "Here" means. Null when the pane isn't open.
+export function hereOf(snap, blockId) {
+  for (const s of list(snap?.sessions)) {
+    const blocks = list(s.blocks);
+    if (!blocks.some((b) => b.block_id === blockId)) continue;
+    const folders = [...new Set(blocks.map((b) => pwdPath(b.pwd)).filter(Boolean))];
+    return { session_id: s.session_id, label: s.label ?? null, folders };
+  }
+  return null;
+}
+
+// Rex caps labels at 128 characters, and an untitled session's title is its
+// first prompt.
+export function shortLabel(text, max = 60) {
+  const chars = [...String(text ?? "").replace(/\s+/g, " ").trim()];
+  return chars.length > max ? `${chars.slice(0, max).join("")}…` : chars.join("");
+}
+
 // ---------------------------------------------------------------- operations
 
 export function snapshot() {
@@ -245,8 +264,9 @@ export default {
 
   // Calls onChange with a fresh agent list whenever Rex reports an event, at
   // most every `debounce` ms, and every `interval` ms regardless, since not
-  // every status change is guaranteed to arrive as an event.
-  watch(onChange, { debounce = 150, interval = 10000, onError = () => {} } = {}) {
+  // every status change is guaranteed to arrive as an event. With `self` (a
+  // pane's REX_BLOCK), it also passes where that pane is, from the same read.
+  watch(onChange, { debounce = 150, interval = 10000, onError = () => {}, self = null } = {}) {
     let timer = null;
     let last = "";
     let stopped = false;
@@ -254,11 +274,13 @@ export default {
       timer = null;
       if (stopped) return;
       try {
-        const agents = normalizeSnapshot(snapshot());
-        const key = JSON.stringify(agents);
+        const snap = snapshot();
+        const agents = normalizeSnapshot(snap);
+        const here = self ? hereOf(snap, self) : null;
+        const key = JSON.stringify([agents, here]);
         if (key !== last) {
           last = key;
-          onChange(agents);
+          onChange(agents, { here });
         }
       } catch (e) {
         onError(e);
@@ -300,13 +322,15 @@ export default {
     if (!Array.isArray(argv) || !argv.length) throw new Error("open needs a command");
     let target = chooseSession(snapshot(), cwd);
     if (target.create) {
-      const created = rexJson(["new", target.create, ...(cwd ? ["-c", cwd] : []), "--json", "--", ...argv]);
+      const created = rexJson(["new", target.create, ...(cwd ? ["-c", cwd] : []), "--interactive", "--json", "--", ...argv]);
       const blockId = created?.initial_windows?.[0]?.block_ids?.[0] ?? null;
       const result = { session_id: created?.session_id ?? null, block_id: blockId, created_session: true };
       if (blockId) Object.assign(result, await this.focus(`rex:${blockId}`).catch((e) => ({ error: e.message })));
       return result;
     }
-    const args = ["run", "-s", target.session_id, ...(cwd ? ["-c", cwd] : []), ...(label ? ["--label", label] : []), "--json", "--", ...argv];
+    // --interactive: harnesses installed through nvm and the like are only on
+    // PATH once the shell has read its interactive config.
+    const args = ["run", "-s", target.session_id, ...(cwd ? ["-c", cwd] : []), ...(label ? ["--label", shortLabel(label)] : []), "--interactive", "--json", "--", ...argv];
     const ran = rexJson(args);
     const blockId = ran?.block_ids?.[0] ?? null;
     const result = { session_id: target.session_id, block_id: blockId, created_session: false };

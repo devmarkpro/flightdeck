@@ -158,12 +158,21 @@ export function apply(actions) {
 // server, find this checkout and a node that runs it.
 export function writeInstallRecord(p, { node = process.execPath } = {}) {
   const file = installRecordFile();
+  const root = realOrSelf(p.root);
+  // Installing one host later keeps the others the same checkout serves.
+  let earlier = [];
+  try {
+    const old = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (old.root === root && Array.isArray(old.hosts)) earlier = old.hosts;
+  } catch {
+    earlier = [];
+  }
   const rec = {
     v: 1,
     installer: VERSION,
-    root: realOrSelf(p.root),
+    root,
     node,
-    hosts: p.chosen.map((h) => h.id),
+    hosts: [...new Set([...earlier, ...p.chosen.map((h) => h.id)])],
     installed_at: new Date().toISOString(),
   };
   fs.mkdirSync(path.dirname(file), { recursive: true });

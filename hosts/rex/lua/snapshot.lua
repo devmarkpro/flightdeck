@@ -14,6 +14,10 @@ local function call(session_id, block_id, method)
   return r
 end
 
+-- A script can only call methods on the session it runs in until it attaches
+-- to the whole server; without this it sees one session's agents.
+rex.call("session.attach_all", { event_scope = "session" })
+
 local list = rex.call("session.list") or {}
 for _, s in ipairs(list.sessions or {}) do
   local view = rex.call("session.view", { session_id = s.session_id }) or {}

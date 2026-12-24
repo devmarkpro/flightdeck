@@ -18,6 +18,7 @@ core/                 shared by every host, Node standard library only
 hosts/
   herdr/              layouts, mods and themes that run inside Herdr's window
   rex/                Lua for Rex's command palette, Ghostty themes, and the adapter
+panels/               terminal panels such as Orbit, drawn by Flightdeck in a pane of their own
 design/tokens/        themes as data (terminal palette plus UI roles)
 tools/generate.mjs    renders the harness catalog and themes into each host's format
 bin/flightdeck        the command, linked into ~/.local/bin by the installer
@@ -92,6 +93,10 @@ Settings, caches and import folders moved from `herdr-sessions` to `flightdeck` 
 
 Rex doesn't let other programs draw native UI inside its window.
 Its block plugins can only provide terminal or byte data, so anything Flightdeck draws inside Rex is a terminal program in a pane, placed with Rex's layout API (`session.new_split`, `session.new_window`, `session.new_layer`).
+That's what `panels/` is: `flightdeck panel orbit` draws with Node's standard library, reads agents through the host adapter and sessions through the indexer, and the Rex palette action splits the tab to start it.
+Panels take their colors from `design/tokens/` and set the pane's own default colors to match, so they look the same whatever theme the terminals use.
+
+A Rex script can only call methods on the session it runs in until it calls `session.attach_all`, so every script that looks across sessions starts with it.
 
 Going to an agent in another Rex tab is a client action, which Rex allows only with **Remote Control** on.
 Without it the pane is focused in its session, but the app keeps showing the tab you were on.

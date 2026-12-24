@@ -10,9 +10,9 @@ Flightdeck runs in two terminal apps today, and both read the same session histo
 | Host | What you get |
 |---|---|
 | [Herdr desktop](https://herdr.dev) | Layouts, mods and themes inside Herdr's own window: Flightdeck, Orbit, Board, Zen and Studio |
-| [Rex](https://www.superlogical.com/rex) | Flightdeck actions in Rex's command palette: waiting agents, finished work, every agent, session search with resume and fork, and new agents |
+| [Rex](https://www.superlogical.com/rex) | The Orbit panel beside your panes, and Flightdeck actions in Rex's command palette: waiting agents, finished work, every agent, session search with resume and fork, and new agents |
 
-The panels from the Herdr layouts, such as Orbit and Board, aren't in Rex yet.
+Board, Zen and the other Herdr layouts aren't in Rex yet.
 Everything else is shared: one indexer, one agent model, one set of harness commands and one set of themes.
 Adding another terminal app is a folder under `hosts/`, see [adding a host](docs/adding-a-host.md).
 
@@ -131,18 +131,39 @@ These actions are in Rex's command palette:
 | **Flightdeck: Agents…** | Every live agent, filtered as you type |
 | **Flightdeck: Search Sessions…** | Your session history. Pick one to resume it, fork it, copy its command or open a shell in its folder. A session that's already running goes to its pane |
 | **Flightdeck: New Agent…** | Starts a harness in a new tab, in the current folder |
+| **Flightdeck: Orbit** | Opens Orbit on the right of the current tab, or closes it |
 
 No keys are bound unless you ask for them, so nothing clashes with your own bindings:
 
 ```lua
 require("flightdeck").setup{
-  keys = { waiting = "cmd+shift+j", review = "cmd+shift+k", sessions = "cmd+shift+o" },
+  keys = { waiting = "cmd+shift+j", review = "cmd+shift+k", sessions = "cmd+shift+o", orbit = "cmd+shift+b" },
+  orbit = { ratio = 0.7 },   -- how much of the tab your own panes keep
 }
 ```
 
+### Orbit in Rex
+
+Orbit is the same idea as in Herdr: live agents above your recent sessions, so you can see who needs you and pick up where you left off without leaving the tab you're in.
+In Rex it's a pane of its own that runs the full height of the tab, drawn in Blue Hour or Low Tide to match your system's light or dark mode.
+
+- Agents are grouped the way Herdr groups them: Needs you (the longest wait first), Done, Working, Unclear and Idle.
+  Click a card to go to that agent.
+- Sessions are newest first.
+  Click one for **Resume**, **Fork** and **Copy**, and a session that's already running goes to its pane instead of starting twice.
+- **All** and **Here** filter each list.
+  For agents, Here means this Rex session, but an agent that needs you always shows.
+  For sessions, Here means the folders this session's panes are in.
+- Click a list's title to fold it.
+  The keyboard works too: Tab switches lists, Enter opens, `/` searches sessions, `n` goes to the next waiting agent, `?` lists the rest and `q` closes Orbit.
+
+Orbit remembers its All and Here choices in `~/.local/state/flightdeck/orbit.json`.
+Set `FLIGHTDECK_THEME` to `blue-hour` or `low-tide` to keep one theme.
+It's an ordinary terminal program, `flightdeck panel orbit`, so it also runs in any other terminal pane, with live agents wherever the host can report them.
+
 The install also adds Blue Hour and Low Tide as Ghostty themes under `hosts/rex/themes/` for Rex's terminal.
 
-Going to an agent in another Rex tab needs **Remote Control**, which is off by default.
+Going to an agent in another Rex tab, from Orbit or the palette, needs **Remote Control**, which is off by default.
 Turn it on in Rex's Settings under General.
 Without it, Flightdeck still focuses the right pane, but Rex keeps showing the tab you were on.
 

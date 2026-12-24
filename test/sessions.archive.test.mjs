@@ -299,3 +299,35 @@ test("privacy: no secret fixture strings reach any archive file", () => {
     assert.ok(!text.includes("SECRET-TOOL-OUTPUT"), f);
   }
 });
+
+test("--backup-later lists local sessions without touching the backup folder, then backs up on its own", async () => {
+  const { home } = makeHome();
+  const archive = path.join(tempArchive(), "not-there-yet");
+  // A folder that doesn't exist stands in for one that would block: the run
+  // must not look at it before printing.
+  const { out } = run(home, archive, ["--backup-later"]);
+  assert.ok(out.sessions.length > 0);
+  assert.equal(out.archive.dir, archive);
+  assert.deepEqual(out.archive.write, { later: true });
+  assert.equal(out.archive.read, null);
+
+  // Once the folder is there, the background writer fills it.
+  fs.mkdirSync(archive, { recursive: true });
+  run(home, archive, ["--backup-later"]);
+  const deadline = Date.now() + 15_000;
+  let records = [];
+  while (Date.now() < deadline) {
+    records = walkFiles(path.join(archive, "machines")).filter((f) => !f.endsWith("machine.json"));
+    if (records.length >= out.sessions.length) break;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  assert.equal(records.length, out.sessions.length);
+});
+
+test("--backup-later is ignored with --read-archive, which needs the folder", () => {
+  const { home } = makeHome();
+  const archive = tempArchive();
+  const { out } = run(home, archive, ["--backup-later", "--read-archive"]);
+  assert.ok(out.archive.write.wrote > 0);
+  assert.ok(out.archive.read);
+});

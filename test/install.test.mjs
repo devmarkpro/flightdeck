@@ -76,6 +76,9 @@ test("Rex gets the palette module, a new init.lua only when it has none, and an 
   assert.equal(rec.root, fs.realpathSync(root));
   assert.equal(rec.node, process.execPath);
   assert.deepEqual(rec.hosts, ["rex"]);
+  install(home, ["--host", "herdr", "--apply"], { env: { HERDR_APP_HOME: path.join(home, "herdr") } });
+  const both = JSON.parse(fs.readFileSync(path.join(home, ".local/share/flightdeck/install.json"), "utf8"));
+  assert.deepEqual(both.hosts, ["rex", "herdr"], "a later install adds its host");
   assert.equal(fs.realpathSync(path.join(home, ".local/bin/flightdeck")), fs.realpathSync(path.join(root, "bin/flightdeck")));
 
   // Someone's own init.lua is never edited; they're told the one line to add.

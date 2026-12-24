@@ -45,7 +45,7 @@ Resolve links from the repository root and read only the section needed for the 
   Check `herdr-app status` again for `layout: flightdeck` and any errors.
   If the window isn't available, report the links as installed and activation as unverified.
   For a mod error, check its directory, for example `herdr-app check hosts/herdr/mods/agent-dock`.
-- In Rex, open the command palette and search for `Flightdeck`.
+- In Rex, open the command palette and search for `Flightdeck`, then run **Flightdeck: Orbit** to open the panel.
   Run `flightdeck agents --host rex` to see what Flightdeck sees.
   If going to an agent in another tab doesn't switch tabs, Rex's **Remote Control** (Settings > General) is off; tell the user rather than changing it.
 - Show **Start here**, **Inbox** and **Spaces**.

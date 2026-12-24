@@ -6,5 +6,5 @@
   "adapter": "adapter.mjs",
   "order": 20,
   "platforms": ["darwin", "linux", "win32"],
-  "surfaces": ["command-palette"]
+  "surfaces": ["command-palette", "panels"]
 }

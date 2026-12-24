@@ -29,6 +29,12 @@ export function envValue(name, legacy) {
 const configHome = () => env.XDG_CONFIG_HOME || path.join(home(), ".config");
 const cacheHome = () => env.XDG_CACHE_HOME || path.join(home(), ".cache");
 const dataHome = () => path.join(home(), ".local", "share");
+const stateHome = () => env.XDG_STATE_HOME || path.join(home(), ".local", "state");
+
+// Small preferences a panel keeps between runs, such as Orbit's scopes.
+export function stateFile(name) {
+  return path.join(stateHome(), "flightdeck", name);
+}
 
 // The settings file: an explicit path wins, then whichever file exists, then
 // the neutral name for a machine that has neither yet.

@@ -8,9 +8,11 @@
 --   Agents…                 every agent on this server, by status
 --   Search Sessions…        history from every harness, to resume or fork
 --   New Agent…              start a harness in the focused pane's folder
+--   Orbit                   open or close the Orbit panel on the right of this tab
 --
 -- setup{} takes, all optional:
---   keys  = { waiting = "cmd+shift+j", review = "cmd+shift+k", sessions = "cmd+shift+o" }
+--   keys  = { waiting = "cmd+shift+j", review = "cmd+shift+k", sessions = "cmd+shift+o", orbit = "cmd+shift+b" }
+--   orbit = { ratio = 0.7 }             -- the share of the tab your panes keep
 --   node  = "/absolute/path/to/node"   -- default: the node that ran install.mjs
 --   root  = "/absolute/path/to/flightdeck"
 --
@@ -144,10 +146,17 @@ local function call(session_id, block_id, method)
   return rex.call("block.method", { session_id = session_id, block_id = block_id, method = method, args = {} })
 end
 
+-- Methods on a session other than the caller's need the connection attached
+-- to the whole server. Safe to repeat.
+local function attachAll()
+  pcall(rex.call, "session.attach_all", { event_scope = "session" })
+end
+
 -- Every pane on this server whose program reports a status: what the
 -- Flightdeck adapter calls an agent.
 local function agents()
   local out = {}
+  attachAll()
   local sessions = rex.call("session.list") or {}
   for _, s in ipairs(list(sessions.sessions)) do
     local view = rex.call("session.view", { session_id = s.session_id }) or {}
@@ -241,6 +250,76 @@ local function nextUnseen(all)
   return done[1]
 end
 
+-- ---------------------------------------------------------------- panels
+
+-- Panels are Flightdeck's terminal programs (flightdeck panel <name>) in a
+-- pane of their own. Rex has no other way for a plugin to draw in its window.
+local ORBIT_LABEL = "Flightdeck Orbit"
+
+local function activeWindow(view)
+  for _, w in ipairs(list(view.windows)) do
+    if w.window_id == view.active_window_id then return w end
+  end
+  return nil
+end
+
+local function labeledBlock(win, label)
+  for _, layer in ipairs(list(win.layers)) do
+    for _, b in ipairs(list(layer.blocks)) do
+      if b.label == label then return b.block_id end
+    end
+  end
+  return nil
+end
+
+-- What to split so a panel runs the full height of the tab: the tab's top
+-- split, or its only pane.
+local function tiledRoot(win)
+  for _, layer in ipairs(list(win.layers)) do
+    if layer.kind == "tiled" and type(layer.layout) == "table" then
+      local split = layer.layout.split
+      return (type(split) == "table" and split.split_id) or layer.layout.block_id
+    end
+  end
+  return nil
+end
+
+-- forward declaration: runtime() is defined with the session helpers below.
+local runtime
+
+local function toggleOrbit(ctx)
+  attachAll()
+  local view, err = rex.call("session.view", { session_id = ctx.session_id })
+  if not view then error(err or "Couldn't read this session.") end
+  local win = activeWindow(view)
+  if not win then error("There's no tab to open Orbit in.") end
+  local open = labeledBlock(win, ORBIT_LABEL)
+  if open then
+    local _, cerr = rex.call("block.close", { session_id = ctx.session_id, block_id = open })
+    if cerr then error(cerr) end
+    return { closed = open }
+  end
+  local root, node = runtime()
+  local cwd = ctx.block_id and pwdPath(rex.block.call(TERMINAL, "pwd", { block_id = ctx.block_id })) or nil
+  local r, nerr = rex.session.new_split{
+    session_id = ctx.session_id,
+    anchor_id = tiledRoot(win),
+    direction = "horizontal",
+    side = "after",
+    ratio = (opts.orbit and opts.orbit.ratio) or 0.7,
+    focus = true,
+    layout = rex.layout.block{
+      flavor = SHELL_FLAVOR,
+      label = ORBIT_LABEL,
+      -- Started directly with the node that installed Flightdeck: no shell
+      -- startup to wait for, and nothing in it can change which node runs.
+      options = { command = { node, root .. "/bin/flightdeck", "panel", "orbit" }, shell = "none", cwd = cwd },
+    },
+  }
+  if not r then error(nerr or "Couldn't open Orbit.") end
+  return r
+end
+
 -- ---------------------------------------------------------------- sessions
 
 local function installRecord()
@@ -250,7 +329,7 @@ local function installRecord()
   return ok and type(rec) == "table" and rec or {}
 end
 
-local function runtime()
+runtime = function()
   local rec = installRecord()
   local root = opts.root or rec.root
   local node = opts.node or rec.node
@@ -272,6 +351,7 @@ end
 -- Where a new agent tab goes: a session already working in that folder, else
 -- one named after it, else a new one named after it.
 local function targetSession(cwd)
+  attachAll()
   local sessions = rex.call("session.list") or {}
   local name = basename(cwd)
   local byName = nil
@@ -288,8 +368,29 @@ local function targetSession(cwd)
   return { create = name or "Flightdeck" }
 end
 
+-- Rex caps tab labels at 128 characters, and an untitled session's title is
+-- its first prompt. Counted in UTF-8 characters so a cut never splits one.
+local function shortLabel(text, max)
+  if not text then return nil end
+  max = max or 60
+  local out, n = {}, 0
+  for ch in tostring(text):gsub("%s+", " "):gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+    n = n + 1
+    if n > max then return table.concat(out) .. "…" end
+    out[n] = ch
+  end
+  return table.concat(out)
+end
+
+-- Agents start through the shell's interactive config too, which is where
+-- nvm and many fish or zsh setups put npm-installed CLIs such as codex.
+local function agentBlock(argv, cwd)
+  return { flavor = SHELL_FLAVOR, options = { command = argv, cwd = cwd, interactive = argv ~= nil or nil } }
+end
+
 local function openTab(argv, cwd, label)
-  local block = { flavor = SHELL_FLAVOR, options = { command = argv, cwd = cwd } }
+  label = shortLabel(label)
+  local block = agentBlock(argv, cwd)
   local target = targetSession(cwd)
   local r, err
   if target.create then
@@ -462,7 +563,9 @@ local function defineActions()
       local id = rex.ui.pick{ title = "New agent in " .. tilde(cwd), items = items }
       if id == nil then return end
       local r, err = rex.session.new_window{
-        layout = rex.layout.block{ flavor = SHELL_FLAVOR, options = { command = { byId[id].bin }, cwd = cwd } },
+        session_id = ctx.session_id,
+        layout = rex.layout.block(agentBlock({ byId[id].bin }, cwd)),
+        window_label = byId[id].short,
       }
       if not r then error(err) end
       return r
@@ -470,19 +573,31 @@ local function defineActions()
   }
 end
 
+local function defineOrbit()
+  rex.action{
+    name = "flightdeck_orbit",
+    title = "Flightdeck: Orbit",
+    category = "Flightdeck",
+    keywords = "panel sidebar agents sessions dock toggle",
+    run = toggleOrbit,
+  }
+end
+
 function M.setup(user)
   opts = user or {}
   defineActions()
+  defineOrbit()
   local keys = opts.keys or {}
   if keys.waiting then rex.bind(keys.waiting, "flightdeck_waiting") end
   if keys.review then rex.bind(keys.review, "flightdeck_review") end
   if keys.agents then rex.bind(keys.agents, "flightdeck_agents") end
   if keys.sessions then rex.bind(keys.sessions, "flightdeck_sessions") end
   if keys.new_agent then rex.bind(keys.new_agent, "flightdeck_new_agent") end
+  if keys.orbit then rex.bind(keys.orbit, "flightdeck_orbit") end
   return M
 end
 
 -- For tests run with `rex do`, which can't define palette actions.
-M._internal = { agents = agents, nextWaiting = nextWaiting, nextUnseen = nextUnseen, command = command, shellQuote = shellQuote, pwdPath = pwdPath, sessionItems = sessionItems }
+M._internal = { configure = function(o) opts = o or {} end, toggleOrbit = toggleOrbit, tiledRoot = tiledRoot, labeledBlock = labeledBlock, shortLabel = shortLabel, agents = agents, nextWaiting = nextWaiting, nextUnseen = nextUnseen, command = command, shellQuote = shellQuote, pwdPath = pwdPath, sessionItems = sessionItems }
 
 return M

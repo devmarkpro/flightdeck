@@ -46,6 +46,11 @@ const CHART_DAYS = 14;
 // Indexing is a scan of every transcript on every machine: often enough to
 // keep a pane left open current, rarely enough that it never shows on CPU.
 const REFRESH_MS = 90_000;
+// A failed load leaves the list empty, so it tries again much sooner.
+const RETRY_MS = 15_000;
+// Local sessions come back without waiting on the backup folder, which can
+// block for minutes on a synced drive. The full view reads it in a second pass.
+const LOCAL_ONLY = ["--backup-later"];
 // Use the same link on every machine, independent of the checkout location.
 const INDEXER = ".local/share/herdr-sessions/sessions.mjs";
 // Finds node the way a login shell would, since a remote core's environment
@@ -233,7 +238,7 @@ export default class AgentSessions extends View {
     cx.spawn(async (cx) => {
       for (;;) {
         if (!this.byMachine.size || win()?.visible !== false) await this.refreshAll(cx);
-        await cx.sleep(REFRESH_MS);
+        await cx.sleep(this.byMachine.get("local")?.status === "error" ? RETRY_MS : REFRESH_MS);
       }
     });
     cx.spawn(async (cx) => {
@@ -378,10 +383,12 @@ export default class AgentSessions extends View {
     try {
       // This computer first: its answer names the indexer's real path, which
       // WSL machines without their own clone fall back to.
-      await this.refreshMachine(null, cx, "", this.dock ? [] : ["--read-archive"]);
+      // The first load lists this computer's sessions before anything slow.
+      if (this.dock || !this.byMachine.get("local")?.data) await this.refreshMachine(null, cx, "", LOCAL_ONLY);
+      if (!this.dock) await this.refreshMachine(null, cx, "", ["--read-archive"]);
       const fallback = wslMountPath(this.byMachine.get("local")?.data?.script ?? "");
       const others = machines().filter((m) => m.name && m.layout !== "unavailable");
-      await Promise.all(others.map((m) => this.refreshMachine(m.name, cx, fallback)));
+      await Promise.all(others.map((m) => this.refreshMachine(m.name, cx, fallback, LOCAL_ONLY)));
       for (const key of [...this.byMachine.keys()]) {
         if (key !== "local" && !others.some((m) => m.name === key)) this.byMachine.delete(key);
       }
@@ -861,6 +868,16 @@ export default class AgentSessions extends View {
     );
   }
 
+  // Machines known only from the backup count too: their sessions are in the
+  // list, so counting only the ones Herdr reaches live undersells it.
+  machineCount() {
+    const { machine, backupMachines } = this.index();
+    const total = Math.max(machine.size, this.byMachine.size);
+    const word = total === 1 ? "machine" : "machines";
+    const fromBackup = [...backupMachines].filter((k) => !this.byMachine.has(k)).length;
+    return fromBackup ? `${total} ${word} (${fromBackup} from backup)` : `${total} ${word}`;
+  }
+
   renderHeader(t, indexed, live) {
     const loading = [...this.byMachine.values()].some((m) => m.status === "loading");
     const machinesUp = [...this.byMachine.entries()];
@@ -882,7 +899,7 @@ export default class AgentSessions extends View {
       .border_color(t.border)
       .child(div().text_size(15).font_semibold().child("Sessions"))
       .when(this.width >= 580, (el) => el.child(div().text_size(12).text_color(t.muted)
-        .child(`${indexed} indexed  ·  ${live} linked  ·  ${machinesUp.length} ${machinesUp.length === 1 ? "machine" : "machines"}`)))
+        .child(`${indexed} indexed  ·  ${live} linked  ·  ${this.machineCount()}`)))
       .child(div().flex_1())
       .child(this.chip("backup-state", `Backup: ${state}`, this.backupOpen && state !== "off", t, () => {
         this.toggleBackup();

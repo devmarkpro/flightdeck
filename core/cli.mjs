@@ -11,6 +11,7 @@
 //   flightdeck harnesses                                   the harness catalog
 //   flightdeck hosts                                       hosts on this machine and what they can do
 //   flightdeck backup [status | configure DIR|off [--mode counts|summary]]
+//   flightdeck panel orbit [--host ID]                     a live panel, for a terminal pane
 //   flightdeck doctor                                      a readable check of this machine
 //   flightdeck version
 
@@ -131,9 +132,20 @@ const commands = {
     };
     process.on("SIGINT", stop);
     process.on("SIGTERM", stop);
-    // A frontend that goes away closes our stdin; stop with it.
-    process.stdin.on("end", stop);
-    process.stdin.resume();
+    // A frontend that keeps a pipe to our stdin stops us by closing it. Any
+    // other stdin (a terminal, /dev/null from stdio "ignore") says nothing
+    // about the frontend, so only a signal stops us then.
+    let piped = false;
+    try {
+      const st = fs.fstatSync(0);
+      piped = st.isFIFO() || st.isSocket();
+    } catch {
+      piped = false;
+    }
+    if (piped) {
+      process.stdin.on("end", stop);
+      process.stdin.resume();
+    }
   },
 
   async focus(argv) {
@@ -212,6 +224,15 @@ const commands = {
       ok(false, "backup: could not read its status");
     }
     process.stdout.write(`${lines.join("\n")}\n`);
+  },
+
+  // Panels draw in the terminal instead of printing JSON.
+  async panel(argv) {
+    const o = flags(argv, { host: "string" });
+    const name = o._[0] ?? "orbit";
+    if (name !== "orbit") throw new Error(`Unknown panel: ${name}. Panels: orbit`);
+    const { runOrbit } = await import("../panels/orbit/main.mjs");
+    await runOrbit({ hostId: o.host ?? null });
   },
 
   async version() {
